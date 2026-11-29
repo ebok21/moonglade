@@ -1,21 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowRight, ArrowUpRight, Menu, Search, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Menu, Search, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
-import { BrandWordmark } from '../../components/shared/BrandWordmark'
-import { CommandPalette } from '../../components/shared/CommandPalette'
-import { ThemeToggle } from '../../components/shared/ThemeToggle'
-import { WalletSlot } from '../../components/shared/WalletSlot'
 import { APP_NAV_ITEMS } from '../../content/landing'
 import { LANDING_SECTIONS, useLandingScroll } from '../../hooks/useSectionScroll'
-import type { VariantShellProps } from '../types'
+import { BrandWordmark } from '../shared/BrandWordmark'
+import { CommandPalette } from '../shared/CommandPalette'
+import { ThemeToggle } from '../shared/ThemeToggle'
+import { WalletSlot } from '../shared/WalletSlot'
 
 const DESK_EXPLORER =
   'https://basescan.org/address/0x4c448fB2E4966d653F5A70Bb1eDd58EF926Cac1b'
-
-const SHOW_SWITCHER =
-  import.meta.env.DEV || import.meta.env.VITE_ENABLE_VARIANT_SWITCHER === 'true'
 
 function routeLabel(pathname: string): string {
   if (pathname.startsWith('/docs')) return 'Docs'
@@ -26,7 +22,7 @@ function routeLabel(pathname: string): string {
   return 'Moonglade'
 }
 
-export default function V1Shell({ children }: VariantShellProps) {
+export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const { activeSection, scrollProgress, scrollToSection } = useLandingScroll()
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -162,6 +158,7 @@ export default function V1Shell({ children }: VariantShellProps) {
               <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-[#050129]/60" />
                 <Dialog.Content
+                  data-lenis-prevent
                   aria-describedby={undefined}
                   className="fixed inset-y-0 right-0 z-50 flex w-[min(320px,86vw)] flex-col gap-5 border-l border-hairline bg-canvas p-5 text-ink"
                 >
@@ -302,16 +299,31 @@ export default function V1Shell({ children }: VariantShellProps) {
         )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {isLanding && scrolled && (
+          <motion.button
+            type="button"
+            aria-label="Back to top"
+            onClick={() => scrollToSection('overview')}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed right-5 bottom-5 z-40 inline-flex h-11 items-center gap-2 rounded-[var(--radius-xs)] border border-hairline-strong bg-glass px-3.5 text-xs font-medium text-ink shadow-md backdrop-blur-md transition-colors hover:border-accent hover:text-accent"
+          >
+            <ArrowUp size={14} aria-hidden="true" />
+            <span>Top</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       <div id="content" className="min-w-0 flex-1">
         {children}
       </div>
 
-      <footer
-        data-landing-footer
-        className={`border-t border-hairline bg-canvas ${SHOW_SWITCHER ? 'pb-14' : ''}`}
-      >
+      <footer data-landing-footer className="border-t border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[var(--container-max)] flex-wrap items-center justify-between gap-4 px-[var(--page-gutter)] py-6 text-xs text-ink-muted">
           <span>© {new Date().getFullYear()} Moonglade · ETHGlobal Mumbai 2026</span>
           <nav className="flex flex-wrap items-center gap-5" aria-label="Footer links">

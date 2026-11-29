@@ -1,26 +1,25 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { BuiltOnStrip } from '../../components/shared/BuiltOnStrip'
-import { FaqSection } from '../../components/shared/FaqSection'
-import { FlowsGrid } from '../../components/shared/FlowsGrid'
-import { KineticMoonHorizon } from '../../components/shared/KineticMoonHorizon'
-import { MakerBand } from '../../components/shared/MakerBand'
-import { ProtocolStats } from '../../components/shared/ProtocolStats'
-import { HERO_COPY } from '../../content/landing'
+import { BuiltOnStrip } from '../components/shared/BuiltOnStrip'
+import { FaqSection } from '../components/shared/FaqSection'
+import { FlowsGrid } from '../components/shared/FlowsGrid'
+import { KineticMoonHorizon } from '../components/shared/KineticMoonHorizon'
+import { MakerBand } from '../components/shared/MakerBand'
+import { HERO_COPY } from '../content/landing'
 
-export default function V1Landing() {
+export default function LandingPage() {
   return (
     <main>
       <section
         id="overview"
         data-landing-section="overview"
-        aria-labelledby="v1-hero-heading"
+        aria-labelledby="hero-heading"
         className="mx-auto flex min-h-[calc(100svh-76px)] max-w-[var(--container-max)] flex-col justify-between px-[var(--page-gutter)] pt-8 md:pt-12"
       >
         <div className="my-auto grid grid-cols-1 items-center gap-10 py-6 md:grid-cols-12 md:gap-12">
           <div className="min-w-0 md:col-span-7">
             <h1
-              id="v1-hero-heading"
+              id="hero-heading"
               className="mb-6 text-[clamp(46px,6.2vw,88px)] font-medium leading-[0.98] tracking-[-0.02em] text-ink"
             >
               {HERO_COPY.headlinePrimary}
@@ -53,7 +52,6 @@ export default function V1Landing() {
 
       <FlowsGrid />
       <MakerBand />
-      <ProtocolStats />
       <FaqSection />
     </main>
   )

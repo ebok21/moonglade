@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
-import { Link, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import {
   ArrowDown,
   ArrowLeft,
@@ -21,14 +21,13 @@ import { LandingScrollProvider } from './hooks/useSectionScroll'
 import MakersPage from './MakersPage'
 import CompletionModal from './CompletionModal'
 import { MAKERS, shortAddress, tradeMode, type ListedMaker } from './lib/makers'
+import { AppShell } from './components/layout/AppShell'
 import { WalletSlot } from './components/shared/WalletSlot'
 import {
   MakerPlaceholderPage,
   PortfolioPlaceholderPage,
 } from './components/shared/PlaceholderPages'
-import { VariantProvider, useLandingVariant } from './variants/variantContext'
-import { getLazyLanding, getLazyShell } from './variants/registry'
-import { VariantSwitcher } from './variants/VariantSwitcher'
+import LandingPage from './pages/LandingPage'
 
 const DocsPage = lazy(() => import('./docs/DocsPage'))
 
@@ -371,17 +370,27 @@ function RouteFallback() {
   )
 }
 
-function ActiveShellRoutes() {
-  const { variant } = useLandingVariant()
-  const Shell = getLazyShell(variant)
-  const Landing = getLazyLanding(variant)
+function ScrollToTopOnNavigate() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+  }, [pathname, hash])
+  return null
+}
 
+export default function App() {
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Shell>
+    <LandingScrollProvider>
+      <ScrollToTopOnNavigate />
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+      <AppShell>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={<Landing />} />
+            <Route path="/" element={<LandingPage />} />
             <Route path="/markets" element={<MakersPage />} />
             <Route path="/makers" element={<MakersPage />} />
             <Route path="/swap" element={<SelectedSwapPage />} />
@@ -392,21 +401,7 @@ function ActiveShellRoutes() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-      </Shell>
-      <VariantSwitcher />
-    </Suspense>
-  )
-}
-
-export default function App() {
-  return (
-    <VariantProvider>
-      <LandingScrollProvider>
-        <a className="skip-link" href="#content">
-          Skip to content
-        </a>
-        <ActiveShellRoutes />
-      </LandingScrollProvider>
-    </VariantProvider>
+      </AppShell>
+    </LandingScrollProvider>
   )
 }

@@ -132,6 +132,7 @@ export function CommandPalette({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[#050129]/65 backdrop-blur-[4px]" />
         <Dialog.Content
+          data-lenis-prevent
           aria-describedby={undefined}
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown') {
@@ -175,8 +176,9 @@ export function CommandPalette({
 
           <div
             role="listbox"
+            data-lenis-prevent
             aria-label="Search results"
-            className="flex flex-col gap-0.5 overflow-y-auto p-2"
+            className="flex flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2"
           >
             {filtered.length === 0 ? (
               <div className="py-7 text-center text-xs text-ink-muted">

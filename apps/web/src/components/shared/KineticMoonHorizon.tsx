@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   motion,
   useMotionValue,
@@ -49,8 +49,8 @@ function ReflectionBar({
   const baseX = (width - barWidth) / 2
   const waveSign = bar.index % 2 === 0 ? 1 : -0.75
 
-  const shiftX = useTransform(pointerX, [-1, 1], [-28 * depth * waveSign, 28 * depth * waveSign])
-  const pointerShiftY = useTransform(pointerY, [-1, 1], [-10 * depth, 10 * depth])
+  const shiftX = useTransform(pointerX, [-1, 1], [-34 * depth * waveSign, 34 * depth * waveSign])
+  const pointerShiftY = useTransform(pointerY, [-1, 1], [-12 * depth, 12 * depth])
   const scrollShiftY = useTransform(scrollProgress, [0, 0.4], [0, -24 * depth])
   const combinedY = useTransform(
     [pointerShiftY, scrollShiftY],
@@ -111,8 +111,8 @@ function ReflectionBar({
 
 /**
  * Open, borderless Moonglade moon-and-water reflection artwork.
- * Pointer movement drives horizontal wave ripple, vertical horizon compression,
- * and active reflection-band highlighting across the bars.
+ * Pointer movement across the expanded hero proximity halo drives horizontal
+ * wave ripple, vertical horizon compression, and reflection-band highlighting.
  */
 export function KineticMoonHorizon() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -130,8 +130,60 @@ export function KineticMoonHorizon() {
   })
 
   const moonScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.94])
-  const moonShiftX = useTransform(pointerX, [-1, 1], [-8, 8])
-  const moonShiftY = useTransform(pointerY, [-1, 1], [-8, 8])
+  const moonShiftX = useTransform(pointerX, [-1, 1], [-10, 10])
+  const moonShiftY = useTransform(pointerY, [-1, 1], [-10, 10])
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const el = containerRef.current
+    const section = el?.closest('section') ?? el
+    if (!el || !section) return
+
+    const reset = () => {
+      rawPointerX.set(0)
+      rawPointerY.set(0)
+      setHoveredBand(null)
+    }
+
+    const handlePointerMove = (event: Event) => {
+      const e = event as PointerEvent
+      const rect = el.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
+
+      const padX = Math.max(180, rect.width * 0.55)
+      const padY = Math.max(150, rect.height * 0.4)
+      const inX = e.clientX >= rect.left - padX && e.clientX <= rect.right + padX
+      const inY = e.clientY >= rect.top - padY && e.clientY <= rect.bottom + padY
+
+      if (!inX || !inY) {
+        reset()
+        return
+      }
+
+      const nx = ((e.clientX - (rect.left - padX)) / (rect.width + padX * 2)) * 2 - 1
+      const ny = ((e.clientY - (rect.top - padY)) / (rect.height + padY * 2)) * 2 - 1
+      rawPointerX.set(Math.max(-1, Math.min(1, nx)))
+      rawPointerY.set(Math.max(-1, Math.min(1, ny)))
+
+      const relY = (e.clientY - rect.top) / rect.height
+      if (relY >= 0.25 && relY <= 1.25) {
+        const idx = Math.min(
+          BARS.length - 1,
+          Math.max(0, Math.floor(((relY - 0.35) / 0.7) * BARS.length)),
+        )
+        setHoveredBand(idx)
+      } else {
+        setHoveredBand(null)
+      }
+    }
+
+    section.addEventListener('pointermove', handlePointerMove, { passive: true })
+    section.addEventListener('pointerleave', reset)
+    return () => {
+      section.removeEventListener('pointermove', handlePointerMove)
+      section.removeEventListener('pointerleave', reset)
+    }
+  }, [reducedMotion, rawPointerX, rawPointerY])
 
   const viewWidth = 560
   const viewHeight = 560
@@ -142,31 +194,7 @@ export function KineticMoonHorizon() {
   const barOffsetX = (viewWidth - barAreaWidth) / 2
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full select-none"
-      onPointerMove={(event) => {
-        if (reducedMotion || !containerRef.current) return
-        const rect = containerRef.current.getBoundingClientRect()
-        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1
-        const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1
-        rawPointerX.set(Math.max(-1, Math.min(1, nx)))
-        rawPointerY.set(Math.max(-1, Math.min(1, ny)))
-
-        const relY = (event.clientY - rect.top) / rect.height
-        if (relY > 0.44) {
-          const idx = Math.min(BARS.length - 1, Math.max(0, Math.floor(((relY - 0.44) / 0.54) * BARS.length)))
-          setHoveredBand(idx)
-        } else {
-          setHoveredBand(null)
-        }
-      }}
-      onPointerLeave={() => {
-        rawPointerX.set(0)
-        rawPointerY.set(0)
-        setHoveredBand(null)
-      }}
-    >
+    <div ref={containerRef} className="relative w-full select-none">
       <svg
         className="block h-auto w-full overflow-visible"
         viewBox={`0 0 ${viewWidth} ${viewHeight}`}

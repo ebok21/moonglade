@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, ArrowUp, ArrowUpRight, Menu, Search, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -258,74 +259,80 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <AnimatePresence>
-        {scrolled && (
-          <div className="pointer-events-none fixed inset-x-0 top-3.5 z-40 flex justify-center px-3">
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto relative flex w-full max-w-[620px] items-center justify-between gap-3 overflow-hidden rounded-[var(--radius-sm)] border border-hairline-strong bg-glass px-3.5 py-2 shadow-lg backdrop-blur-md"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <Link to="/" className="whitespace-nowrap text-sm font-semibold text-ink">
-                  Moonglade
-                </Link>
-                <span className="truncate text-xs text-ink-muted">/ {pillLabel}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPaletteOpen(true)}
-                  aria-label="Open command palette"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-xs)] border border-hairline bg-surface px-2.5 text-xs text-ink-secondary hover:border-accent hover:text-ink"
-                >
-                  <Search size={13} aria-hidden="true" />
-                  <span className="font-mono text-[10px] text-ink">⌘K</span>
-                </button>
-                <ThemeToggle compact />
-                {!isAppRoute && (
-                  <Link
-                    to="/markets"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-xs)] bg-ink px-3 text-xs font-medium whitespace-nowrap text-canvas hover:bg-accent hover:text-accent-on"
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <AnimatePresence>
+              {scrolled && (
+                <div className="pointer-events-none fixed inset-x-0 top-3.5 z-40 flex justify-center px-3">
+                  <motion.div
+                    initial={{ opacity: 0, y: -12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-auto relative flex w-full max-w-[620px] items-center justify-between gap-3 overflow-hidden rounded-[var(--radius-sm)] border border-hairline-strong bg-glass px-3.5 py-2 shadow-lg backdrop-blur-md"
                   >
-                    <span>Open app</span>
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Link to="/" className="whitespace-nowrap text-sm font-semibold text-ink">
+                        Moonglade
+                      </Link>
+                      <span className="truncate text-xs text-ink-muted">/ {pillLabel}</span>
+                    </div>
 
-              {isLanding && (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-accent transition-transform duration-150 ease-out"
-                  style={{ transform: `scaleX(${scrollProgress})` }}
-                />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPaletteOpen(true)}
+                        aria-label="Open command palette"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-xs)] border border-hairline bg-surface px-2.5 text-xs text-ink-secondary hover:border-accent hover:text-ink"
+                      >
+                        <Search size={13} aria-hidden="true" />
+                        <span className="font-mono text-[10px] text-ink">⌘K</span>
+                      </button>
+                      <ThemeToggle compact />
+                      {!isAppRoute && (
+                        <Link
+                          to="/markets"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-xs)] bg-ink px-3 text-xs font-medium whitespace-nowrap text-canvas hover:bg-accent hover:text-accent-on"
+                        >
+                          <span>Open app</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
+
+                    {isLanding && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-accent transition-transform duration-150 ease-out"
+                        style={{ transform: `scaleX(${scrollProgress})` }}
+                      />
+                    )}
+                  </motion.div>
+                </div>
               )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+            </AnimatePresence>
 
-      <AnimatePresence>
-        {isLanding && scrolled && (
-          <motion.button
-            type="button"
-            aria-label="Back to top"
-            onClick={() => scrollToSection('overview')}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-5 bottom-5 z-40 inline-flex h-11 items-center gap-2 rounded-[var(--radius-xs)] border border-hairline-strong bg-glass px-3.5 text-xs font-medium text-ink shadow-md backdrop-blur-md transition-colors hover:border-accent hover:text-accent"
-          >
-            <ArrowUp size={14} aria-hidden="true" />
-            <span>Top</span>
-          </motion.button>
+            <AnimatePresence>
+              {isLanding && scrolled && (
+                <motion.button
+                  type="button"
+                  aria-label="Back to top"
+                  onClick={() => scrollToSection('overview')}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 12 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="fixed right-5 bottom-5 z-40 inline-flex h-11 items-center gap-2 rounded-[var(--radius-xs)] border border-hairline-strong bg-glass px-3.5 text-xs font-medium text-ink shadow-md backdrop-blur-md transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ArrowUp size={14} aria-hidden="true" />
+                  <span>Top</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </>,
+          document.body,
         )}
-      </AnimatePresence>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 

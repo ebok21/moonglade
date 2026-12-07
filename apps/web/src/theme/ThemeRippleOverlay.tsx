@@ -73,9 +73,16 @@ export function ThemeRippleOverlay({
     registerTrigger(({ x, y, maxRadius, durationMs }) => {
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current)
 
+      const rootEl = document.getElementById('root')
+      const rootRect = rootEl?.getBoundingClientRect()
+      const offsetX = rootRect ? -rootRect.left : window.scrollX
+      const offsetY = rootRect ? -rootRect.top : window.scrollY
+      const originX = x + offsetX
+      const originY = y + offsetY
+
       if (filterRef.current) {
-        filterRef.current.setAttribute('x', '0')
-        filterRef.current.setAttribute('y', '0')
+        filterRef.current.setAttribute('x', `${offsetX}`)
+        filterRef.current.setAttribute('y', `${offsetY}`)
         filterRef.current.setAttribute('width', `${Math.max(1, window.innerWidth)}`)
         filterRef.current.setAttribute('height', `${Math.max(1, window.innerHeight)}`)
       }
@@ -90,8 +97,8 @@ export function ThemeRippleOverlay({
         const size = boxRadius * 2
 
         if (feImageRef.current) {
-          feImageRef.current.setAttribute('x', `${x - boxRadius}`)
-          feImageRef.current.setAttribute('y', `${y - boxRadius}`)
+          feImageRef.current.setAttribute('x', `${originX - boxRadius}`)
+          feImageRef.current.setAttribute('y', `${originY - boxRadius}`)
           feImageRef.current.setAttribute('width', `${size}`)
           feImageRef.current.setAttribute('height', `${size}`)
         }

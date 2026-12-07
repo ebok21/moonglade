@@ -16,8 +16,10 @@ const DESK_EXPLORER =
 function routeLabel(pathname: string): string {
   if (pathname.startsWith('/docs')) return 'Docs'
   if (pathname === '/markets' || pathname === '/makers') return 'Markets'
-  if (pathname === '/swap') return 'Trade'
+  if (pathname.startsWith('/desks/') || pathname === '/swap') return 'Desk'
   if (pathname === '/portfolio') return 'Portfolio'
+  if (pathname === '/maker/new') return 'New desk'
+  if (pathname.startsWith('/maker/desks/')) return 'Manage desk'
   if (pathname === '/maker') return 'Make markets'
   return 'Moonglade'
 }
@@ -31,8 +33,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isLanding = pathname === '/'
   const isDocs = pathname.startsWith('/docs')
-  const isAppRoute = ['/markets', '/makers', '/swap', '/portfolio', '/maker'].includes(pathname)
-  const isTradeRoute = ['/markets', '/makers', '/swap'].includes(pathname)
+  const isTradeRoute =
+    pathname === '/markets' ||
+    pathname === '/makers' ||
+    pathname === '/swap' ||
+    pathname.startsWith('/desks/')
+  const isAppRoute =
+    isTradeRoute ||
+    pathname === '/portfolio' ||
+    pathname === '/maker' ||
+    pathname.startsWith('/maker/')
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 120)

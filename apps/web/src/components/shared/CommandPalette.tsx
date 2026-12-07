@@ -63,6 +63,14 @@ export function CommandPalette({
     }
 
     list.push({
+      id: 'route-maker-new',
+      title: 'Create new desk',
+      subtitle: '/maker/new',
+      kind: 'Route',
+      action: () => navigate('/maker/new'),
+    })
+
+    list.push({
       id: 'action-theme',
       title: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} theme`,
       subtitle: 'Toggle color appearance',

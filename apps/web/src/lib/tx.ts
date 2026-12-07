@@ -1,0 +1,92 @@
+import { isAddressEqual, type Abi, type Address, type Hex, type WalletClient } from 'viem'
+import { publicClient } from './client'
+import { CHAIN } from './contracts'
+
+export interface TxStepItem {
+  id: string
+  label: string
+  detail?: string
+  done: boolean
+  active?: boolean
+  txHash?: Hex
+}
+
+export interface ContractWriteSpec {
+  address: Address
+  abi: Abi
+  functionName: string
+  args?: readonly unknown[]
+}
+
+export async function assertConnectedWallet(wallet: WalletClient, expectedAccount: Address) {
+  const [connectedChain, accounts] = await Promise.all([
+    wallet.getChainId(),
+    wallet.getAddresses(),
+  ])
+  if (
+    connectedChain !== CHAIN.id ||
+    !accounts[0] ||
+    !isAddressEqual(accounts[0], expectedAccount)
+  ) {
+    throw new Error('Wallet account or network changed. Reconnect on Base before continuing.')
+  }
+}
+
+export async function sendContractTx({
+  wallet,
+  account,
+  label,
+  call,
+  onStatus,
+  onHash,
+}: {
+  wallet: WalletClient
+  account: Address
+  label: string
+  call: ContractWriteSpec
+  onStatus?: (message: string) => void
+  onHash?: (hash: Hex) => void
+}) {
+  await assertConnectedWallet(wallet, account)
+  onStatus?.(`Simulating: ${label}`)
+
+  const { request } = await publicClient.simulateContract({
+    address: call.address,
+    abi: call.abi,
+    functionName: call.functionName,
+    args: call.args,
+    account,
+  })
+
+  const estimatedGas = await publicClient.estimateContractGas({
+    address: call.address,
+    abi: call.abi,
+    functionName: call.functionName,
+    args: call.args,
+    account,
+  })
+  const gas = (estimatedGas * 130n + 99n) / 100n
+
+  await assertConnectedWallet(wallet, account)
+  onStatus?.(`Confirm in wallet: ${label}`)
+  const hash = await wallet.writeContract({
+    ...request,
+    account,
+    chain: CHAIN,
+    gas,
+  })
+
+  onHash?.(hash)
+  onStatus?.(`Waiting for confirmation: ${label}`)
+
+  const receipt = await publicClient.waitForTransactionReceipt({
+    hash,
+    confirmations: 1,
+  })
+
+  if (receipt.status !== 'success') {
+    throw new Error(`${label} reverted on chain. Refresh state before retrying.`)
+  }
+
+  return receipt
+}

@@ -24,7 +24,7 @@ interface ThemeContextValue {
 }
 
 const STORAGE_KEY = 'moonglade-theme'
-const RIPPLE_DURATION_MS = 920
+const RIPPLE_DURATION_MS = 1450
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function readInitialTheme(): ThemeMode {
@@ -49,6 +49,7 @@ function applyThemeToDocument(theme: ThemeMode) {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme)
   const rippleTriggerRef = useRef<((payload: RippleTriggerPayload) => void) | null>(null)
+  const activeTransitionRef = useRef(false)
 
   const registerTrigger = useCallback((fn: (payload: RippleTriggerPayload) => void) => {
     rippleTriggerRef.current = fn
@@ -81,7 +82,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      if (!options?.ripple || reducedMotion || !docWithTransition.startViewTransition) {
+      if (
+        !options?.ripple ||
+        reducedMotion ||
+        activeTransitionRef.current ||
+        !docWithTransition.startViewTransition
+      ) {
         setThemeState(next)
         return
       }
@@ -94,18 +100,43 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       )
 
       const root = document.documentElement
+      activeTransitionRef.current = true
+      root.style.setProperty('--ripple-old-bg', theme === 'dark' ? '#050129' : '#faf9fd')
       root.classList.add('theme-rippling')
 
-      const transition = docWithTransition.startViewTransition(() => {
-        flushSync(() => {
-          setThemeState(next)
-          applyThemeToDocument(next)
+      const cleanup = () => {
+        root.classList.remove('theme-rippling')
+        root.style.removeProperty('--ripple-old-bg')
+        root.style.removeProperty('--ripple-bust')
+        activeTransitionRef.current = false
+      }
+
+      const safetyTimer = window.setTimeout(cleanup, RIPPLE_DURATION_MS + 400)
+
+      let transition: { ready: Promise<void>; finished: Promise<void> }
+      try {
+        transition = docWithTransition.startViewTransition(() => {
+          flushSync(() => {
+            setThemeState(next)
+            applyThemeToDocument(next)
+          })
         })
-      })
+      } catch {
+        window.clearTimeout(safetyTimer)
+        cleanup()
+        setThemeState(next)
+        return
+      }
 
       transition.ready
         .then(() => {
-          rippleTriggerRef.current?.({ x, y, maxRadius, durationMs: RIPPLE_DURATION_MS })
+          rippleTriggerRef.current?.({
+            x,
+            y,
+            maxRadius,
+            durationMs: RIPPLE_DURATION_MS,
+          })
+
           root.animate(
             {
               clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`],
@@ -113,16 +144,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             {
               duration: RIPPLE_DURATION_MS,
               easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+              fill: 'both',
               pseudoElement: '::view-transition-new(root)',
             },
           )
         })
         .catch(() => {
-          root.classList.remove('theme-rippling')
+          window.clearTimeout(safetyTimer)
+          cleanup()
         })
 
       transition.finished.finally(() => {
-        root.classList.remove('theme-rippling')
+        window.clearTimeout(safetyTimer)
+        cleanup()
       })
     },
     [theme],

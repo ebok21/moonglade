@@ -1,7 +1,13 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { Wallet } from 'lucide-react'
 
-export function WalletSlot({ primary = false }: { primary?: boolean }) {
+export function WalletSlot({
+  primary = false,
+  compact = false,
+}: {
+  primary?: boolean
+  compact?: boolean
+}) {
   return (
     <ConnectButton.Custom>
       {({ account, chain, mounted, openAccountModal, openChainModal, openConnectModal }) => {
@@ -15,7 +21,13 @@ export function WalletSlot({ primary = false }: { primary?: boolean }) {
         return (
           <button
             type="button"
-            className={primary ? 'primary-button' : 'wallet-button'}
+            className={
+              primary
+                ? 'swiss-btn-primary w-full justify-center'
+                : `inline-flex min-h-[40px] max-w-[220px] min-w-0 items-center justify-center gap-2 rounded-[var(--radius-xs)] border border-hairline-strong bg-transparent text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:border-accent hover:bg-accent-soft ${
+                    compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2'
+                  }`
+            }
             onClick={
               !connected
                 ? openConnectModal
@@ -24,8 +36,8 @@ export function WalletSlot({ primary = false }: { primary?: boolean }) {
                   : openAccountModal
             }
           >
-            <Wallet size={15} strokeWidth={1.6} aria-hidden="true" />
-            <span className="wallet-label">{label}</span>
+            <Wallet size={15} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{label}</span>
           </button>
         )
       }}

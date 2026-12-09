@@ -97,7 +97,10 @@ export function useBorrowerPosition(state: NotePositionState | undefined) {
         ],
       })
       setStatus('Repayment confirmed.')
-      await queryClient.invalidateQueries({ queryKey: ['note-redemption'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['portfolio-positions'] }),
+        queryClient.invalidateQueries({ queryKey: ['note-redemption'] }),
+      ])
     } catch (err) {
       setError(friendlyError(err))
     } finally {
@@ -151,7 +154,10 @@ export function useBorrowerPosition(state: NotePositionState | undefined) {
         ],
       })
       setStatus('Collateral withdrawal confirmed.')
-      await queryClient.invalidateQueries({ queryKey: ['note-redemption'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['portfolio-positions'] }),
+        queryClient.invalidateQueries({ queryKey: ['note-redemption'] }),
+      ])
     } catch (err) {
       setError(friendlyError(err))
     } finally {

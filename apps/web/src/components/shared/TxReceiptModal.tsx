@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowUpRight, CheckCircle2, X } from 'lucide-react'
-import { explorerTxUrl } from '../../lib/contracts'
+import { LOCAL_FORK, explorerTxUrl } from '../../lib/contracts'
 
 export interface ReceiptSummaryRow {
   label: string
@@ -65,7 +65,7 @@ export function TxReceiptModal({
 
           {receipt && (
             <div className="mt-6 flex flex-col gap-2.5">
-              <a
+              {LOCAL_FORK ? <code className="break-all text-xs">{receipt.hash}</code> : <a
                 href={explorerTxUrl(receipt.hash)}
                 target="_blank"
                 rel="noreferrer"
@@ -73,7 +73,7 @@ export function TxReceiptModal({
               >
                 <span>View transaction</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              </a>}
               <button type="button" onClick={onDismiss} className="swiss-btn-secondary w-full">
                 <span>Done</span>
               </button>

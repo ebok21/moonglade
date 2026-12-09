@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { decodeEventLog, isAddress, isAddressEqual, parseAbi, type Address, type Hex } from 'viem'
+import { decodeEventLog, formatUnits, isAddress, isAddressEqual, parseAbi, type Address, type Hex } from 'viem'
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import { noteAbi } from '../lib/abis'
@@ -130,17 +130,21 @@ export function useNoteRedeem({
     }
   }
 
-  const withdrawableLiquidity = state
-    ? state.midnightWithdrawable > 0n
-      ? state.midnightWithdrawable
-      : state.midnightLoanBalance
-    : 0n
+  const withdrawableLiquidity = state?.midnightWithdrawable ?? 0n
+  const liquidityShortfall = !!state?.isMatured && estimatedProceeds > withdrawableLiquidity
+  if (liquidityShortfall) {
+    validationError = withdrawableLiquidity === 0n
+      ? 'Waiting for repayment. This market has no withdrawable liquidity.'
+      : 'This amount exceeds market liquidity. Try fewer shares or wait for repayment.'
+  }
 
-  const liquidityShortfall =
-    !!state &&
-    state.isMatured &&
-    estimatedProceeds > 0n &&
-    estimatedProceeds > state.midnightLoanBalance
+  let partialShares: string | undefined
+  if (state && liquidityShortfall && withdrawableLiquidity > 0n && state.noteCredit > 0n) {
+    // redeem rounds down, so the first unaffordable output is liquidity + 1.
+    const limit = ((withdrawableLiquidity + 1n) * state.totalSupply - 1n) / state.noteCredit
+    const owned = limit < state.user.noteBalance ? limit : state.user.noteBalance
+    if (owned * state.noteCredit >= state.totalSupply) partialShares = formatUnits(owned, noteDecimals)
+  }
 
   const canRedeem =
     isConnected &&
@@ -152,7 +156,7 @@ export function useNoteRedeem({
     state.isMatured &&
     parsedShares > 0n &&
     !validationError &&
-    !simulateQuery.isFetching &&
+    simulateQuery.isSuccess && !simulateQuery.isFetching &&
     !busy
 
   async function redeem(): Promise<void> {
@@ -177,8 +181,8 @@ export function useNoteRedeem({
         onHash: setTxHash,
       })
 
-      let redeemedShares = parsedShares
-      let redeemedAssets = simulateQuery.data ?? estimatedProceeds
+      let redeemedShares: bigint | undefined
+      let redeemedAssets: bigint | undefined
 
       for (const log of receipt.logs) {
         if (!isAddressEqual(log.address, noteAddress)) continue
@@ -220,6 +224,7 @@ export function useNoteRedeem({
       setStatus('Redemption confirmed.')
       await Promise.all([
         noteQuery.refetch(),
+        queryClient.invalidateQueries({queryKey:['portfolio-positions']}),
         queryClient.invalidateQueries({ queryKey: ['desk-snapshot'] }),
       ])
     } catch (err) {
@@ -242,6 +247,7 @@ export function useNoteRedeem({
     simulatedProceeds: simulateQuery.data ?? null,
     withdrawableLiquidity,
     liquidityShortfall,
+    partialShares,
     isDustZero,
     receiver,
     busy,

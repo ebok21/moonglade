@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { isAddress, isAddressEqual, type Address } from 'viem'
+import { formatUnits, isAddress, isAddressEqual, type Address } from 'viem'
 import { useAccount } from 'wagmi'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { TxReceiptModal } from '../components/shared/TxReceiptModal'
@@ -11,7 +11,7 @@ import { WalletSlot } from '../components/shared/WalletSlot'
 import { useBorrowerPosition } from '../hooks/useBorrowerPosition'
 import { useNoteRedeem } from '../hooks/useNoteRedeem'
 import { CHAIN } from '../lib/contracts'
-import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
+import { formatTokenTotals, formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import {
   discoverAllDesks,
   getKnownNoteAddresses,
@@ -75,11 +75,7 @@ function RedeemDialog({
                     type="button"
                     onClick={() =>
                       setSharesInput(
-                        formatTokenAmount(
-                          state.user.noteBalance,
-                          state.noteToken.decimals,
-                          Math.min(state.noteToken.decimals, 6),
-                        ).replace(/,/g, ''),
+                        formatUnits(state.user.noteBalance, state.noteToken.decimals),
                       )
                     }
                     className="text-accent hover:underline tabular-nums"
@@ -137,7 +133,10 @@ function RedeemDialog({
                 </div>
               </dl>
 
-              {redeem.isDustZero && (
+              {redeem.partialShares && <button className="text-link" type="button" onClick={() => setSharesInput(redeem.partialShares!)}>
+                  Use available liquidity ({redeem.partialShares} shares)
+                </button>}
+                {redeem.isDustZero && (
                 <label className="flex items-center gap-2 text-[12px] text-muted">
                   <input
                     id={`dialog-dust-${noteAddress}`}
@@ -231,11 +230,7 @@ function BorrowPositionRow({ state }: { state: NotePositionState }) {
                 type="button"
                 onClick={() =>
                   setRepayAmount(
-                    formatTokenAmount(
-                      state.user.debt,
-                      state.loanToken.decimals,
-                      Math.min(state.loanToken.decimals, 6),
-                    ).replace(/,/g, ''),
+                    formatUnits(state.user.debt, state.loanToken.decimals),
                   )
                 }
                 className="text-accent hover:underline"
@@ -291,11 +286,7 @@ function BorrowPositionRow({ state }: { state: NotePositionState }) {
                     type="button"
                     onClick={() =>
                       setWithdrawAmount(
-                        formatTokenAmount(
-                          postedAmount,
-                          activeCollateral.token.decimals,
-                          Math.min(activeCollateral.token.decimals, 6),
-                        ).replace(/,/g, ''),
+                        formatUnits(postedAmount, activeCollateral.token.decimals),
                       )
                     }
                     className="text-accent hover:underline"
@@ -389,25 +380,8 @@ export function PortfolioPage() {
     })
   }, [notes])
 
-  const totalNotesDisplay = useMemo(() => {
-    if (!isConnected) return '—'
-    if (activeLending.length === 0) return '0.00'
-    const first = activeLending[0]
-    const sum = activeLending.reduce((acc, item) => acc + item.user.noteBalance, 0n)
-    return `${formatTokenAmount(sum, first.noteToken.decimals, 2)} ${
-      activeLending.length === 1 ? first.noteToken.symbol : 'notes'
-    }`
-  }, [activeLending, isConnected])
-
-  const totalDebtDisplay = useMemo(() => {
-    if (!isConnected) return '—'
-    if (activeBorrowing.length === 0) return '0.00'
-    const first = activeBorrowing[0]
-    const sum = activeBorrowing.reduce((acc, item) => acc + item.user.debt, 0n)
-    return `${formatTokenAmount(sum, first.loanToken.decimals, 2)} ${
-      activeBorrowing.length === 1 ? first.loanToken.symbol : ''
-    }`.trim()
-  }, [activeBorrowing, isConnected])
+  const totalNotesDisplay = isConnected ? formatTokenTotals(activeLending.map(n => ({token: n.noteToken, amount: n.user.noteBalance}))) : '—'
+  const totalDebtDisplay = isConnected ? formatTokenTotals(activeBorrowing.map(n => ({token: n.loanToken, amount: n.user.debt}))) : '—'
 
   function findDeskForNote(noteAddress: Address): DeskSnapshot | undefined {
     return desks.find((d) => isAddressEqual(d.noteAddress, noteAddress))
@@ -539,7 +513,7 @@ export function PortfolioPage() {
           <div>
             <p className="text-[15px] font-medium text-ink">Connect wallet to view balances</p>
             <p className="mt-1 text-[13px] text-muted">
-              Balances, redeemable notes, and Midnight debt load directly from Base mainnet.
+              Balances, redeemable notes, and Midnight debt load directly from {CHAIN.name}.
             </p>
           </div>
           <WalletSlot primary />

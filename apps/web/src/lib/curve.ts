@@ -132,3 +132,15 @@ export function shortAddress(address: string): string {
   if (address.length < 12) return address
   return `${address.slice(0, 6)}…${address.slice(-4)}`
 }
+
+export function formatTokenTotals(entries: { token: { address: Address; decimals: number; symbol: string }; amount: bigint }[]): string {
+  const totals = new Map<string, typeof entries[number]>()
+  for (const { token, amount } of entries) {
+    const id = token.address.toLowerCase()
+    totals.set(id, { token, amount: (totals.get(id)?.amount ?? 0n) + amount })
+  }
+  return [...totals.values()].filter(({ amount }) => amount !== 0n).map(({ token, amount }) => {
+    const ambiguous = [...totals.values()].some(other => other.token.address !== token.address && other.token.symbol === token.symbol)
+    return `${formatTokenAmount(amount, token.decimals)} ${token.symbol}${ambiguous ? ' (' + shortAddress(token.address) + ')' : ''}`
+  }).join(' · ') || '0'
+}

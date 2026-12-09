@@ -1,3 +1,5 @@
+import { useConnect, useAccount, useDisconnect } from 'wagmi'
+import { LOCAL_FORK } from '../../lib/contracts'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { Wallet } from 'lucide-react'
 
@@ -8,6 +10,16 @@ export function WalletSlot({
   primary?: boolean
   compact?: boolean
 }) {
+  const {connect, connectors, isPending, error} = useConnect()
+  const {isConnected} = useAccount()
+  const {disconnect} = useDisconnect()
+  if (LOCAL_FORK) {
+    const local = connectors.find(c => c.id === 'mock')
+    return <button type="button" className="swiss-btn-secondary" title={error?.message}
+      disabled={isPending || !local} onClick={() => isConnected ? disconnect() : local && connect({connector:local})}>
+      {isConnected ? 'Disconnect local wallet' : 'Use local test wallet'}
+    </button>
+  }
   return (
     <ConnectButton.Custom>
       {({ account, chain, mounted, openAccountModal, openChainModal, openConnectModal }) => {

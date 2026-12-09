@@ -19,12 +19,13 @@ export interface ContractWriteSpec {
 }
 
 export async function assertConnectedWallet(wallet: WalletClient, expectedAccount: Address) {
-  const [connectedChain, accounts] = await Promise.all([
+  const [connectedChain, rpcChain, accounts] = await Promise.all([
     wallet.getChainId(),
+    publicClient.getChainId(),
     wallet.getAddresses(),
   ])
   if (
-    connectedChain !== CHAIN.id ||
+    connectedChain !== CHAIN.id || rpcChain !== CHAIN.id ||
     !accounts[0] ||
     !isAddressEqual(accounts[0], expectedAccount)
   ) {

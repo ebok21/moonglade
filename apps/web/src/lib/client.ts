@@ -1,9 +1,9 @@
 import { createPublicClient, http } from 'viem';
-import { CHAIN } from './contracts';
+import { CHAIN, RPC_URL } from './contracts';
 
 export const publicClient = createPublicClient({
   chain: CHAIN,
-  transport: http(import.meta.env.VITE_BASE_RPC_URL || 'https://base-rpc.publicnode.com', {
+  transport: http(RPC_URL, {
     batch: { wait: 20, batchSize: 8 },
     retryCount: 1,
     timeout: 15_000,

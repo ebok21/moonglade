@@ -58,7 +58,7 @@ export function useMakerDeskOps(hookAddress: Address) {
   })
 
   const siblingQuery = useQuery({
-    queryKey: ['discovered-desks', CHAIN.id],
+    queryKey: ['desk-discovery', CHAIN.id],
     queryFn: discoverAllDesks,
     staleTime: 15_000,
   })
@@ -79,8 +79,8 @@ export function useMakerDeskOps(hookAddress: Address) {
   const refreshAll = async () => {
     await Promise.all([
       deskQuery.refetch(),
-      queryClient.invalidateQueries({ queryKey: ['discovered-desks'] }),
-      queryClient.invalidateQueries({ queryKey: ['portfolio-notes'] }),
+      queryClient.invalidateQueries({ queryKey: ['desk-discovery'] }),
+      queryClient.invalidateQueries({ queryKey: ['portfolio-positions'] }),
     ])
   }
 
@@ -534,6 +534,7 @@ export function useMakerDeskOps(hookAddress: Address) {
   return {
     snap,
     siblingDesks,
+    history: siblingQuery.data?.history,
     isLoading: deskQuery.isPending,
     queryError: deskQuery.error ? friendlyError(deskQuery.error) : null,
     isConnected,

@@ -1,8 +1,10 @@
+import { ComparisonQuote } from '../components/shared/ComparisonQuote'
+import { TokenIcon } from '../components/shared/TokenIcon'
 import { useState, type FormEvent } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { isAddress, type Address } from 'viem'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { CHAIN, WAD } from '../lib/contracts'
@@ -38,10 +40,21 @@ export function MarketsPage() {
     retry: 1,
   })
 
+  const [params, setParams] = useSearchParams()
+  const intent = params.get('mode')
+  const mode = intent === 'borrow' || intent === 'sell' ? intent : 'lend'
+  const [amount, setAmount] = useState('0.1')
+  const [asset, setAsset] = useState('')
+  const [market, setMarket] = useState('')
   const allDesks = discovery.data?.desks ?? []
   const failedDesks = discovery.data?.failed ?? []
 
+  const assets = [...new Map(allDesks.map(d => [d.loanToken.address,d.loanToken])).values()]
+  const selectedAsset = asset || assets[0]?.address
+  const markets = [...new Map(allDesks.filter(d => d.loanToken.address === selectedAsset).map(d => [d.marketId,d])).values()]
+  const selectedMarket = market || markets[0]?.marketId
   const visibleDesks = allDesks.filter((desk) => {
+    if (desk.marketId !== selectedMarket) return false
     if (filter === 'open') return desk.desk.open
     if (filter === 'inactive') return !desk.desk.open
     return true
@@ -66,10 +79,10 @@ export function MarketsPage() {
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-            Fixed-term markets · Base
+            Fixed-term markets · {CHAIN.name}
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
-            Choose a desk.
+            Compare desks.
           </h1>
           <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.55] text-muted">
             Fixed-rate lending and borrowing settled on Morpho Midnight. Pick a live desk to trade
@@ -97,7 +110,7 @@ export function MarketsPage() {
                       Track custom desk
                     </Dialog.Title>
                     <Dialog.Description className="mt-1 text-[13px] text-muted">
-                      Load any MoongladeDeskHook contract deployed on Base mainnet.
+                      Load any MoongladeDeskHook contract deployed on {CHAIN.name}.
                     </Dialog.Description>
                   </div>
                   <Dialog.Close asChild>
@@ -153,6 +166,16 @@ export function MarketsPage() {
         </div>
       </header>
 
+      <div className="grid gap-4 border-b border-hairline py-5 sm:grid-cols-4">
+        <label>Loan asset<select className="block w-full bg-surface p-2" value={selectedAsset || ''} onChange={e => {setAsset(e.target.value); setMarket('')}}>
+          {assets.map(t => <option key={t.address} value={t.address}>{t.symbol} · {shortAddress(t.address)}</option>)}</select></label>
+        <label>Maturity / market<select className="block w-full bg-surface p-2" value={selectedMarket || ''} onChange={e => setMarket(e.target.value)}>
+          {markets.map(d => <option key={d.marketId} value={d.marketId}>{formatDateUtc(d.desk.maturity)} · {shortAddress(d.marketId)}</option>)}</select></label>
+        <label>Action<select className="block w-full bg-surface p-2" value={mode} onChange={e => setParams({mode:e.target.value})}>
+          <option value="lend">Lend</option><option value="borrow">Borrow</option><option value="sell">Sell notes</option></select></label>
+        <label>Amount ({mode === 'sell' ? markets.find(d=>d.marketId===selectedMarket)?.noteToken.symbol : assets.find(t=>t.address===selectedAsset)?.symbol})<input className="block w-full border border-hairline bg-surface p-2" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)}/></label>
+      </div>
+      {discovery.data && <p className="my-2 text-xs text-muted" role="status">{discovery.data.history.warning || `Indexed blocks ${discovery.data.history.low.toLocaleString()}–${discovery.data.history.high.toLocaleString()} · chain head ${discovery.data.history.tip.toLocaleString()}`}</p>}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline py-4">
         <div className="flex items-center gap-5 text-[13px]">
           {(
@@ -239,7 +262,7 @@ export function MarketsPage() {
                   <div>
                     <div className="flex items-center gap-2.5">
                       <h2 className="text-[20px] font-medium tracking-tight text-ink">
-                        {desk.loanToken.symbol} · {desk.collateralToken.symbol}
+                        <TokenIcon address={desk.loanToken.address}/> {desk.loanToken.symbol} · <TokenIcon address={desk.collateralToken.address}/> {desk.collateralToken.symbol}
                       </h2>
                       <DeskStatusBadge desk={desk} />
                     </div>
@@ -251,7 +274,7 @@ export function MarketsPage() {
 
                 <div className="mt-6 grid grid-cols-2 gap-y-5 gap-x-6 sm:grid-cols-4">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-muted">Fixed rate</p>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-muted">Marginal rate</p>
                     <p className="mt-1 text-[26px] font-medium leading-none tracking-tight text-ink tabular-nums">
                       {desk.desk.rate > 0 ? `${desk.desk.rate.toFixed(2)}%` : '—'}
                     </p>
@@ -293,8 +316,9 @@ export function MarketsPage() {
                   Live rate reflects current onchain swap curve and remaining desk budgets.
                 </p>
 
+                <ComparisonQuote desk={desk} mode={mode} amount={amount}/>
                 <Link
-                  to={`/desks/${desk.hookAddress}`}
+                  to={`/desks/${desk.hookAddress}?${new URLSearchParams({tab:mode,amount})}`}
                   className="swiss-btn-primary mt-5 flex h-11 w-full items-center justify-between px-4 text-[13px]"
                 >
                   <span>Select desk</span>

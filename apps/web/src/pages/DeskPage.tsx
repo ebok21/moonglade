@@ -1,11 +1,13 @@
+import { TokenIcon } from '../components/shared/TokenIcon'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { type Address } from 'viem'
+import { formatUnits, type Address } from 'viem'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { TxReceiptModal } from '../components/shared/TxReceiptModal'
 import { TxStepper } from '../components/shared/TxStepper'
 import { WalletSlot } from '../components/shared/WalletSlot'
+import { executionApr } from '../lib/desks'
 import { useDeskTrade } from '../hooks/useDeskTrade'
 import { useNoteRedeem } from '../hooks/useNoteRedeem'
 import {
@@ -34,7 +36,7 @@ export function DeskPage() {
   const hookAddress = (hookParam ?? DEFAULT_DESK_HOOK) as Address
 
   const [tab, setTab] = useState<DeskTab>(() => parseInitialTab(searchParams.get('tab')))
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(searchParams.get('amount') ?? '')
   const [collateralAmount, setCollateralAmount] = useState('')
   const [slippageBps, setSlippageBps] = useState(DEFAULT_SLIPPAGE_BPS)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -55,6 +57,7 @@ export function DeskPage() {
     setCollateralAmount('')
     const updated = new URLSearchParams(searchParams)
     updated.set('tab', next)
+    updated.delete('amount')
     setSearchParams(updated, { replace: true })
   }
 
@@ -102,17 +105,13 @@ export function DeskPage() {
   function setFractionOfBalance(fraction: number, decimals: number, balance: bigint) {
     if (balance <= 0n) return
     const scaled = fraction === 1 ? balance : (balance * BigInt(Math.round(fraction * 100))) / 100n
-    const raw = formatTokenAmount(scaled, decimals, Math.min(decimals, 6)).replace(/,/g, '')
+    const raw = formatUnits(scaled, decimals)
     setAmount(raw)
   }
 
   function setMaxCollateral() {
     if (!snap || snap.user.collateralBalance <= 0n) return
-    const raw = formatTokenAmount(
-      snap.user.collateralBalance,
-      snap.collateralToken.decimals,
-      Math.min(snap.collateralToken.decimals, 6),
-    ).replace(/,/g, '')
+    const raw = formatUnits(snap.user.collateralBalance, snap.collateralToken.decimals)
     setCollateralAmount(raw)
   }
 
@@ -121,11 +120,7 @@ export function DeskPage() {
     const bal = redeem.state.user.noteBalance
     const scaled = fraction === 1 ? bal : (bal * BigInt(Math.round(fraction * 100))) / 100n
     setRedeemShares(
-      formatTokenAmount(
-        scaled,
-        redeem.state.noteToken.decimals,
-        Math.min(redeem.state.noteToken.decimals, 6),
-      ).replace(/,/g, ''),
+      formatUnits(scaled, redeem.state.noteToken.decimals),
     )
   }
 
@@ -249,6 +244,7 @@ export function DeskPage() {
                   className="w-full bg-transparent text-[38px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-muted/40 focus:outline-none tabular-nums sm:text-[44px]"
                 />
                 <span className="shrink-0 border border-hairline bg-canvas px-3 py-1.5 font-mono text-[12px] font-medium text-ink">
+                  {snap && <TokenIcon address={tradeMode === 'sell' ? snap.noteAddress : snap.loanToken.address} canonicalNote={tradeMode === 'sell' && snap.desk.canonicalNote}/>} {' '}
                   {tradeMode === 'sell'
                     ? (snap?.noteToken.symbol ?? 'mgNOTE')
                     : (snap?.loanToken.symbol ?? 'USDC')}
@@ -369,9 +365,9 @@ export function DeskPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Fixed rate</dt>
+                    <dt className="text-muted" title="Simple annualized yield at this quote, using current note backing">Implied execution APR</dt>
                     <dd className="text-ink tabular-nums">
-                      {snap.desk.rate > 0 ? `${snap.desk.rate.toFixed(2)}% APR` : '—'}
+                      {trade.quote ? executionApr(snap, trade.quote, tradeMode) : '—'}
                     </dd>
                   </div>
 
@@ -591,7 +587,10 @@ export function DeskPage() {
                 </div>
               )}
 
-              {redeem.isDustZero && (
+              {redeem.partialShares && <button className="text-link" type="button" onClick={() => setRedeemShares(redeem.partialShares!)}>
+                  Use available liquidity ({redeem.partialShares} shares)
+                </button>}
+                {redeem.isDustZero && (
                 <label className="mt-4 flex items-center gap-2 text-[12px] text-muted">
                   <input
                     id="allow-dust-burn"

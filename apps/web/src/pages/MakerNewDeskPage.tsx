@@ -468,11 +468,11 @@ export function MakerNewDeskPage() {
                 <div className="space-y-4">
                   <button
                     type="button"
-                    disabled={wizard.busy || !wizard.resolvedNote}
+                    disabled={wizard.busy || wizard.pendingDeployment || !wizard.resolvedNote || !wizard.marketInfo?.eligible}
                     onClick={() => void wizard.deployDeskHook()}
                     className="swiss-btn-primary h-11 w-full text-[14px] disabled:opacity-45"
                   >
-                    {wizard.busy ? 'Deploying hook…' : '1. Deploy desk hook contract'}
+                    {wizard.pendingDeployment ? 'Recovering deployment receipt…' : wizard.busy ? 'Deploying hook…' : '1. Deploy desk hook contract'}
                   </button>
 
                   <div>
@@ -530,7 +530,7 @@ export function MakerNewDeskPage() {
                   ) : (
                     <button
                       type="button"
-                      disabled={wizard.busy}
+                      disabled={wizard.busy || !wizard.snap || wizard.setupChecklist.length === 0}
                       onClick={() => void wizard.runRemainingSetupSteps()}
                       className="swiss-btn-primary h-11 w-full text-[14px] disabled:opacity-45"
                     >

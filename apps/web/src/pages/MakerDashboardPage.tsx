@@ -7,7 +7,7 @@ import { isAddress, isAddressEqual, type Address } from 'viem'
 import { useAccount } from 'wagmi'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { CHAIN } from '../lib/contracts'
-import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
+import { formatTokenTotals, formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import {
   aggregateMakerExposure,
   deleteWizardDraft,
@@ -120,23 +120,11 @@ export function MakerDashboardPage() {
     [relevantDesksForExposure],
   )
 
-  const debtSummary = useMemo(() => {
-    if (exposures.length === 0) return '0.00'
-    const first = exposures[0]
-    const total = exposures.reduce((sum, e) => sum + e.debt, 0n)
-    return `${formatTokenAmount(total, first.loanToken.decimals, 2)} ${
-      exposures.length === 1 ? first.loanToken.symbol : ''
-    }`.trim()
-  }, [exposures])
-
-  const collateralSummary = useMemo(() => {
-    if (exposures.length === 0) return '0.00'
-    const first = exposures[0]
-    const total = exposures.reduce((sum, e) => sum + e.postedCollateral, 0n)
-    return `${formatTokenAmount(total, first.collateralToken.decimals, 4)} ${
-      exposures.length === 1 ? first.collateralToken.symbol : ''
-    }`.trim()
-  }, [exposures])
+  const debtSummary = formatTokenTotals(exposures.map(e => ({ token: e.loanToken, amount: e.debt })))
+  const collateralSummary = formatTokenTotals(exposures.flatMap(e => {
+    const desk = e.desks[0]
+    return desk.collateralOptions.map(c => ({ token: c.token, amount: desk.makerPosition.allCollaterals[c.index] ?? 0n }))
+  }))
 
   function handleImportDesk(event: FormEvent) {
     event.preventDefault()

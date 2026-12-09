@@ -1,3 +1,4 @@
+import { scanDeskHistory, validateHookCode } from './discovery'
 import { isAddress, isAddressEqual, zeroAddress, type Address, type Hex } from 'viem'
 import {
   aquaAbi,
@@ -18,6 +19,7 @@ import {
   DEFAULT_DESK_HOOK,
   KNOWN_MARKETS,
   MATURITY_BUFFER_SECONDS,
+  MARKET_CHAIN_ID,
   MAX_UINT128,
   MAX_UINT256,
   ORACLE_PRICE_SCALE,
@@ -252,10 +254,11 @@ export interface MakerWizardDraft {
   updatedAt: number
 }
 
-const KNOWN_DESKS_KEY = 'moonglade-known-desks:v1'
-const KNOWN_NOTES_KEY = 'moonglade-known-notes:v1'
-const KNOWN_MARKETS_KEY = 'moonglade-known-markets:v1'
-const WIZARD_DRAFTS_KEY = 'moonglade-maker-drafts:v1'
+const storageSuffix = CHAIN.id === MARKET_CHAIN_ID ? '' : `:${CHAIN.id}`
+const KNOWN_DESKS_KEY = `moonglade-known-desks:v1${storageSuffix}`
+const KNOWN_NOTES_KEY = `moonglade-known-notes:v1${storageSuffix}`
+const KNOWN_MARKETS_KEY = `moonglade-known-markets:v1${storageSuffix}`
+const WIZARD_DRAFTS_KEY = `moonglade-maker-drafts:v1${storageSuffix}`
 
 const tokenMetaCache = new Map<string, Promise<TokenMeta>>()
 
@@ -474,8 +477,8 @@ export async function loadMidnightMarket(marketId: Hex): Promise<{
   ])
 
   let ineligibleReason: string | null = null
-  if (market.chainId !== BigInt(CHAIN.id)) {
-    ineligibleReason = `Market targets chain ${market.chainId.toString()}, expected ${CHAIN.id}.`
+  if (market.chainId !== BigInt(MARKET_CHAIN_ID)) {
+    ineligibleReason = `Market targets chain ${market.chainId.toString()}, expected ${MARKET_CHAIN_ID}.`
   } else if (!isAddressEqual(market.midnight, CONTRACTS.midnight)) {
     ineligibleReason = 'Market belongs to a different Midnight deployment.'
   } else if (market.enterGate !== zeroAddress || market.liquidatorGate !== zeroAddress) {
@@ -508,10 +511,12 @@ export async function loadMidnightMarket(marketId: Hex): Promise<{
 export async function loadDeskSnapshot(
   hookAddress: Address,
   account?: Address,
+  selectedBlock?: { number: bigint; timestamp: bigint },
 ): Promise<DeskSnapshot> {
-  const block = await publicClient.getBlock()
+  const block = selectedBlock ?? await publicClient.getBlock()
   const at = { blockNumber: block.number }
 
+  await validateHookCode(hookAddress, block.number)
   const [
     maker,
     noteAddress,
@@ -614,10 +619,11 @@ export async function loadDeskSnapshot(
       }),
     ])
 
-  if (!isAddressEqual(market.loanToken, loanTokenAddr) || market.chainId !== BigInt(CHAIN.id)) {
+  if (!isAddressEqual(market.loanToken, loanTokenAddr) || market.chainId !== BigInt(MARKET_CHAIN_ID)) {
     throw new Error('Note market metadata does not match this hook and network.')
   }
 
+  if (!canonicalNote || !isAddressEqual(maker, order.maker) && active) throw new Error('Unexpected note registration or order maker.')
   const configured = strategyHash !== ZERO_BYTES32 && curveCfg.curve !== zeroAddress
   if (configured) {
     const canonicalHash = await publicClient.readContract({
@@ -999,7 +1005,7 @@ export async function loadDeskSnapshot(
     strategyHash,
     riskConfig: riskCfg,
     desk: {
-      rate: Number(rateRes) / 1e18,
+      rate: Number(rateRes) / 1e16,
       feeBps,
       maturity: maturityNum,
       cutoffAt,
@@ -1128,6 +1134,17 @@ export async function quoteDeskSwap(
     deadline,
     createdAt: Date.now(),
   }
+}
+
+/** Simple annualized yield implied by the quoted price and current per-share backing. */
+export function executionApr(snapshot: DeskSnapshot, quote: DeskQuote, mode: TradeMode): string {
+  const cash = mode === 'lend' ? quote.amountIn : quote.amountOut
+  const shares = mode === 'lend' ? quote.amountOut : quote.amountIn
+  const remaining = BigInt(snapshot.desk.maturity) - snapshot.timestamp
+  if (cash <= 0n || remaining <= 0n || snapshot.noteState.payout <= 0n) return '—'
+  const claim = shares * snapshot.noteState.payout / WAD
+  const bps = (claim - cash) * 10_000n * 31_536_000n / (cash * remaining)
+  return `${(Number(bps) / 100).toFixed(2)}%`
 }
 
 export function validateDeskTrade(
@@ -1437,43 +1454,14 @@ export function aggregateMakerExposure(desks: DeskSnapshot[]): SharedMakerExposu
   return Array.from(grouped.values())
 }
 
-/**
- * Best-effort bounded scan for newly shipped desks and newly created notes on the latest blocks
- * (useful immediately on forks/local nodes without overwhelming public Base RPCs).
- */
-export async function discoverAllDesks(): Promise<{
-  desks: DeskSnapshot[]
-  failed: Array<{ hookAddress: Address; reason: string }>
-}> {
-  const seeds = new Set(getKnownDeskAddresses().map((a) => a.toLowerCase()))
-
-  try {
-    const latest = await publicClient.getBlockNumber()
-    const fromBlock = latest > 1000n ? latest - 1000n : 0n
-    const [noteLogs] = await Promise.all([
-      publicClient
-        .getContractEvents({
-          address: CONTRACTS.factory,
-          abi: noteFactoryAbi,
-          eventName: 'MoongladeNoteCreated',
-          fromBlock,
-          toBlock: latest,
-        })
-        .catch(() => []),
-    ])
-    for (const log of noteLogs) {
-      if (log.args._wrapper) registerKnownNoteAddress(log.args._wrapper)
-    }
-  } catch {
-    // Ignore RPC log limits on public endpoints; local registry + explicit import always work.
-  }
-
-  const uniqueHooks: Address[] = []
-  for (const hex of seeds) {
-    uniqueHooks.push(hex as Address)
-  }
-
-  const results = await Promise.allSettled(uniqueHooks.map((addr) => loadDeskSnapshot(addr)))
+export async function discoverAllDesks() {
+  const history = await scanDeskHistory()
+  for (const note of history.notes) registerKnownNoteAddress(note)
+  const uniqueHooks = [...new Set([
+    ...getKnownDeskAddresses(), ...history.events.flatMap(event => event.hook ? [event.hook] : [])
+  ].map(address => address.toLowerCase() as Address))]
+  const block = await publicClient.getBlock({ blockNumber: BigInt(history.tip) })
+  const results = await Promise.allSettled(uniqueHooks.map((addr) => loadDeskSnapshot(addr, undefined, block)))
   const desks: DeskSnapshot[] = []
   const failed: Array<{ hookAddress: Address; reason: string }> = []
 
@@ -1489,7 +1477,7 @@ export async function discoverAllDesks(): Promise<{
     }
   })
 
-  return { desks, failed }
+  return { desks, failed, history }
 }
 
 export async function buildAquaShipCalldata(desk: DeskSnapshot) {

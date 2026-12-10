@@ -54,16 +54,13 @@ export function useDeskTrade({
   const [completedIds, setCompletedIds] = useState<string[]>([])
   const [stepHashes, setStepHashes] = useState<Record<string, Hex>>({})
   const [receiptModal, setReceiptModal] = useState<ReceiptPayload | null>(null)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
 
   const lock = useRef(false)
   const context = `${hookAddress}:${address ?? ''}:${chainId ?? ''}:${mode}:${amount}:${collateralAmount}:${slippageBps}`
-  const latestContext = useRef(context)
-  latestContext.current = context
-
-  const isWrongChain = isConnected && chainId !== CHAIN.id
-
-  useEffect(() => {
+  const [prevContext, setPrevContext] = useState(context)
+  if (prevContext !== context) {
+    setPrevContext(context)
     setActionError(null)
     setStatus('')
     setActiveStepId(null)
@@ -71,7 +68,14 @@ export function useDeskTrade({
     setCompletedIds([])
     setStepHashes({})
     setReceiptModal(null)
-  }, [context])
+  }
+
+  const latestContext = useRef(context)
+  useEffect(() => {
+    latestContext.current = context
+  })
+
+  const isWrongChain = isConnected && chainId !== CHAIN.id
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 5000)

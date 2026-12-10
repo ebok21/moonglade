@@ -154,12 +154,6 @@ export function useMakerWizard(initialDraftId?: string) {
   const marketInfo = marketQuery.data
   const resolvedNote = noteAddress ?? marketInfo?.existingNote ?? undefined
 
-  useEffect(() => {
-    if (marketInfo?.existingNote && !noteAddress) {
-      setNoteAddress(marketInfo.existingNote)
-    }
-  }, [marketInfo?.existingNote, noteAddress])
-
   const loanDecimals = marketInfo?.loanToken.decimals ?? 6
   const selectedCollateral =
     marketInfo?.collaterals[collateralIndex] ?? marketInfo?.collaterals[0]

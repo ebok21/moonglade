@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { type Address } from 'viem'
@@ -42,11 +42,12 @@ export function MakerDeskManagePage() {
   const [withdrawAmount, setWithdrawAmount] = useState('')
   const [withdrawColIndex, setWithdrawColIndex] = useState(0)
 
-  useEffect(() => {
-    if (!snap || initializedFor === snap.hookAddress) return
+  if (snap && initializedFor !== snap.hookAddress) {
     const loanDec = snap.loanToken.decimals
     const noteDec = snap.noteToken.decimals
     const collDec = snap.collateralToken.decimals
+    setInitializedFor(snap.hookAddress)
+    setWithdrawColIndex(snap.selectedCollateralIndex)
     setForm({
       sensitivity: snap.yieldSpaceParams
         ? formatTokenAmount(snap.yieldSpaceParams.sensitivity, 18, 4).replace(/,/g, '')
@@ -65,9 +66,7 @@ export function MakerDeskManagePage() {
       maxBurnCost: formatTokenAmount(snap.riskConfig.maxBurnCost, loanDec, Math.min(loanDec, 6)).replace(/,/g, ''),
       autoBurn: snap.riskConfig.autoBurn,
     })
-    setWithdrawColIndex(snap.selectedCollateralIndex)
-    setInitializedFor(snap.hookAddress)
-  }, [snap, initializedFor])
+  }
 
   function handleReconfigureSubmit(event: FormEvent) {
     event.preventDefault()

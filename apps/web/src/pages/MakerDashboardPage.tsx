@@ -103,7 +103,7 @@ export function MakerDashboardPage() {
     refetchInterval: 30_000,
   })
 
-  const desks = discovery.data?.desks ?? []
+  const desks = useMemo(() => discovery.data?.desks ?? [], [discovery.data?.desks])
   const drafts = useMemo(() => {
     void draftVersion
     return getWizardDrafts()

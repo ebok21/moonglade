@@ -368,8 +368,8 @@ export function PortfolioPage() {
     refetchInterval: 30_000,
   })
 
-  const desks = portfolioQuery.data?.desks ?? []
-  const notes = portfolioQuery.data?.notes ?? []
+  const desks = useMemo(() => portfolioQuery.data?.desks ?? [], [portfolioQuery.data?.desks])
+  const notes = useMemo(() => portfolioQuery.data?.notes ?? [], [portfolioQuery.data?.notes])
 
   const activeLending = useMemo(
     () => notes.filter((n) => n.user.noteBalance > 0n),

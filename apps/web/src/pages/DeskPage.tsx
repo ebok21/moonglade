@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { type Address } from 'viem'
@@ -33,7 +33,7 @@ export function DeskPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const hookAddress = (hookParam ?? DEFAULT_DESK_HOOK) as Address
 
-  const [tab, setTab] = useState<DeskTab>(() => parseInitialTab(searchParams.get('tab')))
+  const tab = parseInitialTab(searchParams.get('tab'))
   const [amount, setAmount] = useState('')
   const [collateralAmount, setCollateralAmount] = useState('')
   const [slippageBps, setSlippageBps] = useState(DEFAULT_SLIPPAGE_BPS)
@@ -44,13 +44,7 @@ export function DeskPage() {
   const [receiverInput, setReceiverInput] = useState('')
   const [allowDustBurn, setAllowDustBurn] = useState(false)
 
-  useEffect(() => {
-    const paramTab = parseInitialTab(searchParams.get('tab'))
-    setTab(paramTab)
-  }, [searchParams])
-
   function handleSelectTab(next: DeskTab) {
-    setTab(next)
     setAmount('')
     setCollateralAmount('')
     const updated = new URLSearchParams(searchParams)
@@ -78,7 +72,7 @@ export function DeskPage() {
     allowDustBurn,
   })
 
-  const nowSec = Math.floor(Date.now() / 1000)
+  const nowSec = Number(snap?.timestamp ?? redeem.state?.timestamp ?? 0n)
 
   const tradeMaxBalance = useMemo(() => {
     if (!snap) return null

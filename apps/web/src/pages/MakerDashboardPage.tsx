@@ -10,6 +10,7 @@ import { Modal } from '../components/ui/Modal'
 import { KpiStripSkeleton, PanelSkeleton } from '../components/ui/Skeleton'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import { queryKeys } from '../lib/queryKeys'
+import { useEnvironment } from '../theme/EnvironmentProvider'
 import {
   aggregateMakerExposure,
   deleteWizardDraft,
@@ -93,6 +94,7 @@ function DeskRow({ desk, owned }: { desk: DeskSnapshot; owned: boolean }) {
 
 export function MakerDashboardPage() {
   const { address, isConnected } = useActiveWallet()
+  const { isDemo, manifest } = useEnvironment()
   const queryClient = useQueryClient()
   const [importOpen, setImportOpen] = useState(false)
   const [importAddress, setImportAddress] = useState('')
@@ -103,6 +105,7 @@ export function MakerDashboardPage() {
   const discovery = useQuery({
     queryKey: queryKeys.desks.all(),
     queryFn: discoverAllDesks,
+    enabled: !isDemo || Boolean(manifest),
     staleTime: 15_000,
     refetchInterval: 30_000,
   })
@@ -161,7 +164,7 @@ export function MakerDashboardPage() {
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-            Liquidity desks · Base
+            Liquidity desks · {isDemo ? 'Base Fork (Demo)' : 'Base'}
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
             Make markets.

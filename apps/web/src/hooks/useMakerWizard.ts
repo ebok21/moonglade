@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   decodeEventLog,
+  encodeDeployData,
   isAddress,
   isAddressEqual,
   parseAbi,
@@ -71,9 +72,9 @@ export function useMakerWizard(initialDraftId?: string) {
   const [hookAddress, setHookAddress] = useState<Address | undefined>(initialDraft?.hookAddress)
 
   // Step 2: Curve & Virtual Budgets
-  const [sensitivity, setSensitivity] = useState(initialDraft?.sensitivity ?? '0.1')
+  const [sensitivity, setSensitivity] = useState(initialDraft?.sensitivity ?? '0.5')
   const [rateFloorPct, setRateFloorPct] = useState(initialDraft?.rateFloorPct ?? '0.5')
-  const [feeBps, setFeeBps] = useState(initialDraft?.feeBps ?? '30')
+  const [feeBps, setFeeBps] = useState(initialDraft?.feeBps ?? '10')
   const [virtualLoan, setVirtualLoan] = useState(initialDraft?.virtualLoan ?? '100')
   const [virtualNote, setVirtualNote] = useState(initialDraft?.virtualNote ?? '110')
 
@@ -363,14 +364,28 @@ export function useMakerWizard(initialDraftId?: string) {
     setError(null)
     try {
       await assertConnectedWallet(wallet, address)
+      setStatus('Estimating gas for MoongladeDeskHook deployment…')
+
+      const deployData = encodeDeployData({
+        abi: MOONGLADE_DESK_HOOK_ARTIFACT.constructorAbi,
+        bytecode: MOONGLADE_DESK_HOOK_ARTIFACT.bytecode,
+        args: [address, resolvedNote, CONTRACTS.router],
+      })
+      const estimatedGas = await publicClient.estimateGas({
+        account: address,
+        data: deployData,
+      })
+      const gas = (estimatedGas * 130n + 99n) / 100n
+
       setStatus('Confirm MoongladeDeskHook deployment in wallet…')
 
       const hash = await wallet.deployContract({
         abi: MOONGLADE_DESK_HOOK_ARTIFACT.constructorAbi,
         bytecode: MOONGLADE_DESK_HOOK_ARTIFACT.bytecode,
         args: [address, resolvedNote, CONTRACTS.router],
-        account: address,
+        account: wallet.account ?? address,
         chain: CHAIN,
+        gas,
       })
       setTxHashes((prev) => ({ ...prev, deployHook: hash }))
       setStatus('Waiting for MoongladeDeskHook deployment confirmation…')

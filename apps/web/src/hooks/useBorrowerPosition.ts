@@ -175,6 +175,9 @@ export function useBorrowerPosition(state: NotePositionState | undefined) {
     repayDebt,
     withdrawCollateral,
     receiptModal,
-    dismissReceipt: () => setReceiptModal(null),
+    dismissReceipt: () => {
+      setReceiptModal(null)
+      setStatus('')
+    },
   }
 }

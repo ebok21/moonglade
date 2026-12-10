@@ -69,7 +69,7 @@ export async function sendContractTx({
   onStatus?.(`Confirm in wallet: ${label}`)
   const hash = await wallet.writeContract({
     ...request,
-    account,
+    account: wallet.account ?? account,
     chain: CHAIN,
     gas,
   })

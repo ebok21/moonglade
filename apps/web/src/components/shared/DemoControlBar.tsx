@@ -1,9 +1,11 @@
 import { ArrowUpRight, Coins, FlaskConical, RefreshCw, RotateCcw } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useActiveWallet } from '../../hooks/useActiveWallet'
 import { useEnvironment } from '../../theme/EnvironmentProvider'
 
 export function DemoControlBar() {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
   const {
     isDemo,
     manifest,
@@ -134,10 +136,17 @@ export function DemoControlBar() {
 
           <button
             type="button"
-            onClick={() => switchMode('mainnet')}
+            onClick={() => {
+              switchMode('mainnet')
+              if (pathname.startsWith('/desks/')) {
+                navigate('/markets', { replace: true })
+              } else if (pathname.startsWith('/maker/desks/')) {
+                navigate('/maker', { replace: true })
+              }
+            }}
             className="inline-flex min-h-[32px] items-center rounded-[var(--radius-xs)] border border-hairline bg-canvas px-2.5 py-1 font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
           >
-            Mainnet
+            Base Mainnet
           </button>
         </div>
       </div>

@@ -41,7 +41,7 @@ export function RedeemNoteModal({
   return (
     <>
       <Modal
-        open={open}
+        open={open && !redeem.receiptModal}
         onOpenChange={onOpenChange}
         title={`Redeem ${state?.noteToken.symbol ?? 'mgNOTE'}`}
         description={`Burn matured notes to withdraw ${state?.loanToken.symbol ?? 'loan'} proceeds.`}
@@ -178,7 +178,15 @@ export function RedeemNoteModal({
         />
       )}
 
-      <TxReceiptModal receipt={redeem.receiptModal} onDismiss={redeem.dismissReceipt} />
+      <TxReceiptModal
+        receipt={redeem.receiptModal}
+        onDismiss={() => {
+          redeem.dismissReceipt()
+          setSharesInput('')
+          setReceiverInput('')
+          onOpenChange(false)
+        }}
+      />
     </>
   )
 }

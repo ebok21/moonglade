@@ -152,6 +152,13 @@ export function DeskPage() {
       <TxReceiptModal
         receipt={trade.receiptModal ?? redeem.receiptModal}
         onDismiss={() => {
+          if (trade.receiptModal) {
+            setAmount('')
+            setCollateralAmount('')
+          }
+          if (redeem.receiptModal) {
+            setRedeemShares('')
+          }
           trade.dismissReceipt()
           redeem.dismissReceipt()
         }}

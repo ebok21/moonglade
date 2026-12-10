@@ -55,13 +55,17 @@ function saveAddress(key: string, seeds: readonly Address[], address: Address): 
 }
 
 function deskSeeds(): Address[] {
-  const manifest = getRuntimeEnvironment().mode === 'demo' ? getDemoManifest() : null
-  return manifest?.deskA?.hook ? [manifest.deskA.hook] : [getActiveDefaultDeskHook()]
+  if (getRuntimeEnvironment().mode === 'demo') {
+    const manifest = getDemoManifest()
+    return manifest?.deskA?.hook ? [manifest.deskA.hook] : []
+  }
+  return [getActiveDefaultDeskHook()]
 }
 
 function noteSeeds(): Address[] {
-  const manifest = getRuntimeEnvironment().mode === 'demo' ? getDemoManifest() : null
-  if (manifest) {
+  if (getRuntimeEnvironment().mode === 'demo') {
+    const manifest = getDemoManifest()
+    if (!manifest) return []
     return [manifest.deskA.note, manifest.noteB.note].filter((addr): addr is Address =>
       Boolean(addr && isAddress(addr)),
     )

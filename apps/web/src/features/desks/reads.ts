@@ -647,7 +647,7 @@ export async function loadDeskSnapshot(
     strategyHash,
     riskConfig: riskCfg,
     desk: {
-      rate: Number(rateRes) / 1e18,
+      rate: (Number(rateRes) / 1e18) * 100,
       feeBps,
       maturity: maturityNum,
       cutoffAt,

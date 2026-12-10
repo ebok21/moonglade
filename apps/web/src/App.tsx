@@ -7,6 +7,7 @@ import { PanelSkeleton, Skeleton } from './components/ui/Skeleton'
 import { LandingScrollProvider } from './hooks/useSectionScroll'
 import { getActiveDefaultDeskHook } from './lib/environment'
 import LandingPage from './pages/LandingPage'
+import { useEnvironment } from './theme/EnvironmentProvider'
 
 const MarketsPage = lazy(() => import('./pages/MarketsPage'))
 const DeskPage = lazy(() => import('./pages/DeskPage'))
@@ -77,6 +78,8 @@ function RouteContent() {
 }
 
 export default function App() {
+  const { mode } = useEnvironment()
+
   return (
     <LandingScrollProvider>
       <ScrollToTopOnNavigate />
@@ -84,7 +87,7 @@ export default function App() {
         Skip to content
       </a>
       <AppShell>
-        <RouteContent />
+        <RouteContent key={mode} />
       </AppShell>
     </LandingScrollProvider>
   )

@@ -1,4 +1,12 @@
-import { createWalletClient, http, type Address, type Hex, type WalletClient } from 'viem'
+import {
+  MethodNotSupportedRpcError,
+  createWalletClient,
+  http,
+  type Address,
+  type Hex,
+  type Transport,
+  type WalletClient,
+} from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { base } from 'viem/chains'
 
@@ -153,7 +161,8 @@ export function getActiveDefaultDeskHook(): Address {
 }
 
 export function getActiveKnownMarkets(): Array<{ marketId: Hex; label: string }> {
-  if (currentMode === 'demo' && currentManifest) {
+  if (currentMode === 'demo') {
+    if (!currentManifest) return []
     const entries: Array<{ marketId: Hex; label: string }> = [
       {
         marketId: currentManifest.deskA.marketId,
@@ -233,13 +242,27 @@ export function createDemoWalletClient(privateKey: Hex): {
   wallet: WalletClient
 } {
   const account = privateKeyToAccount(privateKey)
+  const baseTransport = http(getDemoRpcBaseUrl(), {
+    retryCount: 1,
+    timeout: 20_000,
+  })
+  // Prevent viem from probing `eth_fillTransaction` (blocked on the public demo proxy) before signing locally.
+  const transport: Transport = (params) => {
+    const inner = baseTransport(params)
+    return {
+      ...inner,
+      request: (async (args: { method: string; params?: unknown }) => {
+        if (args.method === 'eth_fillTransaction') {
+          throw new MethodNotSupportedRpcError(new Error('eth_fillTransaction disabled in demo sandbox'))
+        }
+        return inner.request(args as never)
+      }) as typeof inner.request,
+    }
+  }
   const wallet = createWalletClient({
     account,
     chain: base,
-    transport: http(getDemoRpcBaseUrl(), {
-      retryCount: 1,
-      timeout: 20_000,
-    }),
+    transport,
   })
   return { address: account.address, wallet }
 }

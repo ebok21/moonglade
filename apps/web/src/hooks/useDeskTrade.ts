@@ -22,6 +22,7 @@ import {
   type DeskQuote,
   type DeskSnapshot,
 } from '../lib/desks'
+import { getRuntimeEnvironment } from '../lib/environment'
 import { friendlyError } from '../lib/errors'
 import { buildTakerTraits } from '../lib/traits'
 import { sendContractTx, type ContractWriteSpec, type TxStepItem } from '../lib/tx'
@@ -484,6 +485,7 @@ export function useDeskTrade({
       const loanDec = current.loanToken.decimals
       const noteDec = current.noteToken.decimals
 
+      const envLabel = getRuntimeEnvironment().mode === 'demo' ? 'Base Fork (Demo)' : 'Base'
       setReceiptModal({
         title:
           mode === 'lend'
@@ -491,7 +493,7 @@ export function useDeskTrade({
             : mode === 'borrow'
               ? 'Borrow complete'
               : 'Early exit complete',
-        subtitle: `Confirmed on Base (${shortAddressLabel(current.hookAddress)}).`,
+        subtitle: `Confirmed on ${envLabel} (${shortAddressLabel(current.hookAddress)}).`,
         hash: receipt.transactionHash,
         rows: [
           {
@@ -526,6 +528,7 @@ export function useDeskTrade({
 
   const nextActionVerb = mode === 'lend' ? 'Lend' : mode === 'borrow' ? 'Borrow' : 'Sell'
   const loanSymbol = snapshot?.loanToken.symbol ?? 'USDC'
+  const actionSymbol = mode === 'sell' ? (snapshot?.noteToken.symbol ?? 'mgNOTE') : loanSymbol
   const actionLabel = !isConnected
     ? 'Connect wallet'
     : isWrongChain
@@ -533,7 +536,7 @@ export function useDeskTrade({
       : busy
         ? 'Transaction in progress'
         : steps.some((s, i) => !s.done && i < steps.length - 1)
-          ? `Prepare & ${nextActionVerb.toLowerCase()} ${loanSymbol}`
+          ? `Prepare & ${nextActionVerb.toLowerCase()} ${actionSymbol}`
           : mode === 'lend'
             ? `Lend ${loanSymbol}`
             : mode === 'borrow'
@@ -559,7 +562,10 @@ export function useDeskTrade({
     execute,
     refresh,
     receiptModal,
-    dismissReceipt: () => setReceiptModal(null),
+    dismissReceipt: () => {
+      setReceiptModal(null)
+      setStatus('')
+    },
     risk:
       snapshot && quote
         ? {

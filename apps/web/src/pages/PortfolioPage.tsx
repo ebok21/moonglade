@@ -20,9 +20,11 @@ import {
   type NotePositionState,
 } from '../lib/desks'
 import { queryKeys } from '../lib/queryKeys'
+import { useEnvironment } from '../theme/EnvironmentProvider'
 
 export function PortfolioPage() {
   const { address, isConnected } = useActiveWallet()
+  const { isDemo, manifest } = useEnvironment()
   const queryClient = useQueryClient()
   const [trackOpen, setTrackOpen] = useState(false)
   const [trackAddress, setTrackAddress] = useState('')
@@ -42,6 +44,7 @@ export function PortfolioPage() {
         .map((r) => r.value)
       return { desks, notes }
     },
+    enabled: !isDemo || Boolean(manifest),
     staleTime: 15_000,
     refetchInterval: 30_000,
   })
@@ -110,7 +113,7 @@ export function PortfolioPage() {
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-            Portfolio · Base
+            Portfolio · {isDemo ? 'Base Fork (Demo)' : 'Base'}
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
             Your positions.
@@ -216,7 +219,8 @@ export function PortfolioPage() {
           <div>
             <p className="text-[15px] font-medium text-ink">Connect wallet to view balances</p>
             <p className="mt-1 text-[13px] text-ink-muted">
-              Balances, redeemable notes, and Midnight debt load directly from Base mainnet.
+              Balances, redeemable notes, and Midnight debt load directly from{' '}
+              {isDemo ? 'the Base fork sandbox' : 'Base mainnet'}.
             </p>
           </div>
           <WalletSlot primary />
@@ -275,15 +279,29 @@ export function PortfolioPage() {
                         {desk && !desk.desk.isCutoff && desk.desk.open && (
                           <Link
                             to={`/desks/${desk.hookAddress}?tab=sell`}
-                            className="swiss-btn-secondary px-4 py-2 text-[13px]"
+                            className={
+                              note.isMatured
+                                ? 'swiss-btn-secondary px-4 py-2 text-[13px]'
+                                : 'swiss-btn-primary px-4 py-2 text-[13px]'
+                            }
                           >
                             Exit early
                           </Link>
                         )}
                         <button
                           type="button"
+                          disabled={!note.isMatured}
+                          title={
+                            note.isMatured
+                              ? 'Redeem matured notes for loan tokens'
+                              : `Redemption opens after maturity (${formatDateUtc(note.maturity)})`
+                          }
                           onClick={() => setRedeemTarget(note.noteAddress)}
-                          className="swiss-btn-primary px-5 py-2 text-[13px]"
+                          className={
+                            note.isMatured
+                              ? 'swiss-btn-primary px-5 py-2 text-[13px]'
+                              : 'swiss-btn-secondary px-4 py-2 text-[13px] disabled:cursor-not-allowed disabled:opacity-45'
+                          }
                         >
                           Redeem
                         </button>

@@ -98,22 +98,11 @@ export function DeskTradeForm({
           </label>
 
           {tradeMaxBalance && snap && (
-            <div className="flex items-center gap-2 tabular-nums">
+            <div className="tabular-nums">
               <span>
                 Wallet: {formatTokenAmount(tradeMaxBalance.raw, tradeMaxBalance.decimals, 4)}{' '}
                 {tradeMaxBalance.symbol}
               </span>
-              {tradeMaxBalance.raw > 0n && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFractionOfBalance(1, tradeMaxBalance.decimals, tradeMaxBalance.raw)
-                  }
-                  className="font-medium text-accent hover:underline"
-                >
-                  Max
-                </button>
-              )}
             </div>
           )}
         </div>

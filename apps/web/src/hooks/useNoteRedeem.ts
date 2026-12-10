@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { decodeEventLog, isAddress, isAddressEqual, parseAbi, type Address, type Hex } from 'viem'
+import {
+  decodeEventLog,
+  isAddress,
+  isAddressEqual,
+  parseAbi,
+  zeroAddress,
+  type Address,
+  type Hex,
+} from 'viem'
 import { useActiveWallet } from './useActiveWallet'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import { noteAbi } from '../lib/abis'
@@ -41,7 +49,7 @@ export function useNoteRedeem({
   const noteQuery = useQuery({
     queryKey: queryKeys.notes.redemption(noteAddress, address),
     queryFn: () => loadNoteRedemptionState(noteAddress, address),
-    enabled: !busy,
+    enabled: !busy && !isAddressEqual(noteAddress, zeroAddress),
     staleTime: 10_000,
     refetchInterval: 15_000,
     retry: 1,

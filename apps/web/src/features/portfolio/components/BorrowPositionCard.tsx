@@ -203,7 +203,14 @@ export function BorrowPositionCard({ state }: { state: NotePositionState }) {
         />
       )}
 
-      <TxReceiptModal receipt={borrower.receiptModal} onDismiss={borrower.dismissReceipt} />
+      <TxReceiptModal
+        receipt={borrower.receiptModal}
+        onDismiss={() => {
+          setRepayAmount('')
+          setWithdrawAmount('')
+          borrower.dismissReceipt()
+        }}
+      />
     </article>
   )
 }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, ArrowUp, ArrowUpRight, Menu, Search, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { APP_NAV_ITEMS } from '../../content/landing'
 import { LANDING_SECTIONS, useLandingScroll } from '../../hooks/useSectionScroll'
 import { explorerAddressUrl } from '../../lib/contracts'
@@ -28,7 +28,18 @@ function routeLabel(pathname: string): string {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const { mode, isDemo, switchMode } = useEnvironment()
+
+  function handleSwitchMode(nextMode: 'mainnet' | 'demo') {
+    if (nextMode === mode) return
+    switchMode(nextMode)
+    if (pathname.startsWith('/desks/')) {
+      navigate('/markets', { replace: true })
+    } else if (pathname.startsWith('/maker/desks/')) {
+      navigate('/maker', { replace: true })
+    }
+  }
   const { activeSection, scrollProgress, scrollToSection } = useLandingScroll()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -139,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Search size={14} aria-hidden="true" />
               <span className="hidden sm:inline">Jump</span>
-              <span className="border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink">
+              <span className="hidden border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink sm:inline">
                 ⌘K
               </span>
             </button>
@@ -154,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <button
                   type="button"
-                  onClick={() => switchMode('mainnet')}
+                  onClick={() => handleSwitchMode('mainnet')}
                   className={`rounded-[2px] px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     mode === 'mainnet'
                       ? 'bg-ink text-canvas'
@@ -165,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => switchMode('demo')}
+                  onClick={() => handleSwitchMode('demo')}
                   className={`rounded-[2px] px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     mode === 'demo'
                       ? 'bg-accent text-accent-on'
@@ -282,7 +293,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         <button
                           type="button"
-                          onClick={() => switchMode('mainnet')}
+                          onClick={() => handleSwitchMode('mainnet')}
                           className={`rounded-[2px] py-2 text-xs font-medium transition-colors ${
                             mode === 'mainnet'
                               ? 'bg-ink text-canvas'
@@ -293,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => switchMode('demo')}
+                          onClick={() => handleSwitchMode('demo')}
                           className={`rounded-[2px] py-2 text-xs font-medium transition-colors ${
                             mode === 'demo'
                               ? 'bg-accent text-accent-on'

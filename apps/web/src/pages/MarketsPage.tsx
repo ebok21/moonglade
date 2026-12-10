@@ -10,6 +10,7 @@ import { WAD } from '../lib/contracts'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import { discoverAllDesks, registerKnownDeskAddress, type DeskSnapshot } from '../lib/desks'
 import { queryKeys } from '../lib/queryKeys'
+import { useEnvironment } from '../theme/EnvironmentProvider'
 
 type DeskFilter = 'all' | 'open' | 'inactive'
 
@@ -26,6 +27,7 @@ function DeskStatusBadge({ desk }: { desk: DeskSnapshot }) {
 }
 
 export function MarketsPage() {
+  const { isDemo, manifest } = useEnvironment()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<DeskFilter>('all')
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -35,6 +37,7 @@ export function MarketsPage() {
   const discovery = useQuery({
     queryKey: queryKeys.desks.all(),
     queryFn: discoverAllDesks,
+    enabled: !isDemo || Boolean(manifest),
     staleTime: 15_000,
     refetchInterval: 30_000,
     retry: 1,
@@ -68,7 +71,7 @@ export function MarketsPage() {
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-            Fixed-term markets · Base
+            Fixed-term markets · {isDemo ? 'Base Fork (Demo)' : 'Base'}
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
             Choose a desk.
@@ -93,7 +96,11 @@ export function MarketsPage() {
             open={dialogOpen}
             onOpenChange={setDialogOpen}
             title="Track custom desk"
-            description="Load any MoongladeDeskHook contract deployed on Base mainnet."
+            description={
+              isDemo
+                ? 'Load any MoongladeDeskHook deployed on the Demo Base fork.'
+                : 'Load any MoongladeDeskHook contract deployed on Base mainnet.'
+            }
           >
             <form onSubmit={handleAddCustomDesk} className="space-y-4">
               <div>

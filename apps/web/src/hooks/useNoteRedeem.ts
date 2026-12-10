@@ -9,6 +9,7 @@ import { CHAIN } from '../lib/contracts'
 import { formatTokenAmount, parseAmount } from '../lib/curve'
 import { loadNoteRedemptionState } from '../lib/desks'
 import { friendlyError } from '../lib/errors'
+import { queryKeys } from '../lib/queryKeys'
 import { sendContractTx } from '../lib/tx'
 
 const REDEEM_EVENT = parseAbi([
@@ -40,7 +41,7 @@ export function useNoteRedeem({
   const isWrongChain = isConnected && chainId !== CHAIN.id
 
   const noteQuery = useQuery({
-    queryKey: ['note-redemption', CHAIN.id, noteAddress, address ?? 'anon'],
+    queryKey: queryKeys.notes.redemption(noteAddress, address),
     queryFn: () => loadNoteRedemptionState(noteAddress, address),
     enabled: !busy,
     staleTime: 10_000,
@@ -80,15 +81,7 @@ export function useNoteRedeem({
   const isDustZero = parsedShares > 0n && estimatedProceeds === 0n
 
   const simulateQuery = useQuery({
-    queryKey: [
-      'note-redeem-sim',
-      CHAIN.id,
-      noteAddress,
-      address ?? 'anon',
-      receiver ?? 'none',
-      parsedShares.toString(),
-      state?.blockNumber.toString(),
-    ],
+    queryKey: queryKeys.notes.sim(noteAddress, address, receiver, parsedShares, state?.blockNumber),
     queryFn: async () => {
       const sim = await publicClient.simulateContract({
         address: noteAddress,
@@ -220,7 +213,8 @@ export function useNoteRedeem({
       setStatus('Redemption confirmed.')
       await Promise.all([
         noteQuery.refetch(),
-        queryClient.invalidateQueries({ queryKey: ['desk-snapshot'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() }),
       ])
     } catch (err) {
       setActionError(friendlyError(err))

@@ -6,8 +6,8 @@ import { Link } from 'react-router-dom'
 import { isAddress, isAddressEqual, type Address } from 'viem'
 import { useAccount } from 'wagmi'
 import { StatusBadge } from '../components/shared/StatusBadge'
-import { CHAIN } from '../lib/contracts'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
+import { queryKeys } from '../lib/queryKeys'
 import {
   aggregateMakerExposure,
   deleteWizardDraft,
@@ -97,7 +97,7 @@ export function MakerDashboardPage() {
   const [draftVersion, setDraftVersion] = useState(0)
 
   const discovery = useQuery({
-    queryKey: ['desk-discovery', CHAIN.id],
+    queryKey: queryKeys.desks.all(),
     queryFn: discoverAllDesks,
     staleTime: 15_000,
     refetchInterval: 30_000,
@@ -149,7 +149,7 @@ export function MakerDashboardPage() {
     setImportAddress('')
     setImportError(null)
     setImportOpen(false)
-    void queryClient.invalidateQueries({ queryKey: ['desk-discovery', CHAIN.id] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() })
   }
 
   return (

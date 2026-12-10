@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { decodeEventLog, isAddressEqual, parseAbi, type Address, type Hex } from 'viem'
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import { erc20Abi, midnightAbi, noteAbi, routerAbi } from '../lib/abis'
 import { publicClient } from '../lib/client'
+import { queryKeys } from '../lib/queryKeys'
 import {
   CHAIN,
   CONTRACTS,
@@ -45,6 +46,7 @@ export function useDeskTrade({
   const { address, chainId, isConnected } = useAccount()
   const { data: wallet } = useWalletClient()
   const { switchChainAsync } = useSwitchChain()
+  const queryClient = useQueryClient()
 
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
@@ -83,7 +85,7 @@ export function useDeskTrade({
   }, [])
 
   const snapshotQuery = useQuery({
-    queryKey: ['desk-snapshot', CHAIN.id, hookAddress, address ?? 'anon'],
+    queryKey: queryKeys.desks.detail(hookAddress, address),
     queryFn: () => loadDeskSnapshot(hookAddress, address),
     enabled: !busy,
     staleTime: 10_000,
@@ -118,17 +120,15 @@ export function useDeskTrade({
   const quoteAccount = address ?? ('0x000000000000000000000000000000000000dEaD' as Address)
 
   const quoteQuery = useQuery({
-    queryKey: [
-      'desk-quote',
-      CHAIN.id,
+    queryKey: queryKeys.desks.quote(
       hookAddress,
       snapshot?.strategyHash,
       quoteAccount,
       mode,
-      parsedAmount.toString(),
+      parsedAmount,
       slippageBps,
-      snapshot?.blockNumber.toString(),
-    ],
+      snapshot?.blockNumber,
+    ),
     queryFn: () => quoteDeskSwap(snapshot!, quoteAccount, mode, parsedAmount, slippageBps),
     enabled:
       !!snapshot &&
@@ -509,7 +509,11 @@ export function useDeskTrade({
 
       setStatus('Transaction confirmed. Refreshing balances.')
       setActiveStepId(null)
-      await snapshotQuery.refetch()
+      await Promise.all([
+        snapshotQuery.refetch(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() }),
+      ])
     } catch (failure) {
       if (latestContext.current === executionContext) {
         setActionError(friendlyError(failure))

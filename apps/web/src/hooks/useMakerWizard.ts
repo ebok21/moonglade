@@ -42,6 +42,7 @@ import {
   type MakerWizardDraft,
 } from '../lib/desks'
 import { friendlyError } from '../lib/errors'
+import { queryKeys } from '../lib/queryKeys'
 import { assertConnectedWallet, sendContractTx, type TxStepItem } from '../lib/tx'
 
 const FACTORY_EVENTS = parseAbi([
@@ -144,7 +145,7 @@ export function useMakerWizard(initialDraftId?: string) {
   ])
 
   const marketQuery = useQuery({
-    queryKey: ['wizard-market', CHAIN.id, validMarketId ?? 'none'],
+    queryKey: queryKeys.wizard.market(validMarketId),
     queryFn: () => loadMidnightMarket(validMarketId!),
     enabled: !!validMarketId,
     staleTime: 15_000,
@@ -160,7 +161,7 @@ export function useMakerWizard(initialDraftId?: string) {
   const collDecimals = selectedCollateral?.token.decimals ?? 18
 
   const hookQuery = useQuery({
-    queryKey: ['wizard-hook', CHAIN.id, hookAddress ?? 'none', address ?? 'anon'],
+    queryKey: queryKeys.wizard.hook(hookAddress, address),
     queryFn: () => loadDeskSnapshot(hookAddress!, address),
     enabled: !!hookAddress && isAddress(hookAddress) && !busy,
     staleTime: 5_000,
@@ -240,15 +241,14 @@ export function useMakerWizard(initialDraftId?: string) {
 
   // Live YieldSpace preview from onchain YieldSpaceCurve contract
   const previewQuery = useQuery({
-    queryKey: [
-      'wizard-curve-preview',
-      CHAIN.id,
-      resolvedNote ?? 'none',
-      parsedCurve.data ?? 'bad',
-      parsedCurve.vLoan?.toString() ?? '0',
-      parsedCurve.vNote?.toString() ?? '0',
-      marketInfo?.timestamp.toString() ?? '0',
-    ],
+    queryKey: queryKeys.wizard.preview(
+      resolvedNote,
+      parsedCurve.data,
+      parsedCurve.vLoan,
+      parsedCurve.vNote,
+      marketInfo?.market.maturity,
+      marketInfo?.timestamp,
+    ),
     queryFn: async () => {
       const targetNote = resolvedNote!
       const [supply, payoutRaw] = await Promise.all([
@@ -708,7 +708,8 @@ export function useMakerWizard(initialDraftId?: string) {
       setStatus('All desk setup steps complete.')
       await Promise.all([
         hookQuery.refetch(),
-        queryClient.invalidateQueries({ queryKey: ['discovered-desks'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() }),
       ])
     } catch (err) {
       setError(friendlyError(err))

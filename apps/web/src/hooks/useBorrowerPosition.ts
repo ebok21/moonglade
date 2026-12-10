@@ -8,6 +8,7 @@ import { CONTRACTS } from '../lib/contracts'
 import { formatTokenAmount, parseAmount } from '../lib/curve'
 import type { NotePositionState } from '../lib/desks'
 import { friendlyError } from '../lib/errors'
+import { queryKeys } from '../lib/queryKeys'
 import { sendContractTx } from '../lib/tx'
 
 export function useBorrowerPosition(state: NotePositionState | undefined) {
@@ -97,7 +98,11 @@ export function useBorrowerPosition(state: NotePositionState | undefined) {
         ],
       })
       setStatus('Repayment confirmed.')
-      await queryClient.invalidateQueries({ queryKey: ['note-redemption'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.notes.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() }),
+      ])
     } catch (err) {
       setError(friendlyError(err))
     } finally {
@@ -151,7 +156,11 @@ export function useBorrowerPosition(state: NotePositionState | undefined) {
         ],
       })
       setStatus('Collateral withdrawal confirmed.')
-      await queryClient.invalidateQueries({ queryKey: ['note-redemption'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.notes.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() }),
+      ])
     } catch (err) {
       setError(friendlyError(err))
     } finally {

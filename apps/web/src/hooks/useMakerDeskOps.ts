@@ -15,6 +15,7 @@ import {
 } from '../lib/curve'
 import { discoverAllDesks, loadDeskSnapshot } from '../lib/desks'
 import { friendlyError } from '../lib/errors'
+import { queryKeys } from '../lib/queryKeys'
 import { sendContractTx } from '../lib/tx'
 
 const MAX_TICK = 6744n
@@ -49,7 +50,7 @@ export function useMakerDeskOps(hookAddress: Address) {
   const isWrongChain = isConnected && chainId !== CHAIN.id
 
   const deskQuery = useQuery({
-    queryKey: ['desk-snapshot', CHAIN.id, hookAddress, address ?? 'anon'],
+    queryKey: queryKeys.desks.detail(hookAddress, address),
     queryFn: () => loadDeskSnapshot(hookAddress, address),
     enabled: !busy,
     staleTime: 8_000,
@@ -58,7 +59,7 @@ export function useMakerDeskOps(hookAddress: Address) {
   })
 
   const siblingQuery = useQuery({
-    queryKey: ['discovered-desks', CHAIN.id],
+    queryKey: queryKeys.desks.all(),
     queryFn: discoverAllDesks,
     staleTime: 15_000,
   })
@@ -79,8 +80,9 @@ export function useMakerDeskOps(hookAddress: Address) {
   const refreshAll = async () => {
     await Promise.all([
       deskQuery.refetch(),
-      queryClient.invalidateQueries({ queryKey: ['discovered-desks'] }),
-      queryClient.invalidateQueries({ queryKey: ['portfolio-notes'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notes.all() }),
     ])
   }
 

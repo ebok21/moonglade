@@ -10,8 +10,8 @@ import { TxReceiptModal } from '../components/shared/TxReceiptModal'
 import { WalletSlot } from '../components/shared/WalletSlot'
 import { useBorrowerPosition } from '../hooks/useBorrowerPosition'
 import { useNoteRedeem } from '../hooks/useNoteRedeem'
-import { CHAIN } from '../lib/contracts'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
+import { queryKeys } from '../lib/queryKeys'
 import {
   discoverAllDesks,
   getKnownNoteAddresses,
@@ -352,7 +352,7 @@ export function PortfolioPage() {
   const [redeemTarget, setRedeemTarget] = useState<Address | null>(null)
 
   const portfolioQuery = useQuery({
-    queryKey: ['portfolio-positions', CHAIN.id, address ?? 'anon'],
+    queryKey: queryKeys.portfolio.positions(address),
     queryFn: async () => {
       const { desks } = await discoverAllDesks()
       const knownNotes = getKnownNoteAddresses()
@@ -424,7 +424,7 @@ export function PortfolioPage() {
     setTrackAddress('')
     setTrackError(null)
     setTrackOpen(false)
-    void queryClient.invalidateQueries({ queryKey: ['portfolio-positions', CHAIN.id] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.portfolio.all() })
   }
 
   return (

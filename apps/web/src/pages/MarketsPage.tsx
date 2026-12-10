@@ -5,9 +5,10 @@ import { Plus, RefreshCw, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isAddress, type Address } from 'viem'
 import { StatusBadge } from '../components/shared/StatusBadge'
-import { CHAIN, WAD } from '../lib/contracts'
+import { WAD } from '../lib/contracts'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import { discoverAllDesks, registerKnownDeskAddress, type DeskSnapshot } from '../lib/desks'
+import { queryKeys } from '../lib/queryKeys'
 
 type DeskFilter = 'all' | 'open' | 'inactive'
 
@@ -31,7 +32,7 @@ export function MarketsPage() {
   const [customError, setCustomError] = useState<string | null>(null)
 
   const discovery = useQuery({
-    queryKey: ['desk-discovery', CHAIN.id],
+    queryKey: queryKeys.desks.all(),
     queryFn: discoverAllDesks,
     staleTime: 15_000,
     refetchInterval: 30_000,
@@ -58,7 +59,7 @@ export function MarketsPage() {
     setCustomHook('')
     setCustomError(null)
     setDialogOpen(false)
-    void queryClient.invalidateQueries({ queryKey: ['desk-discovery', CHAIN.id] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.desks.all() })
   }
 
   return (

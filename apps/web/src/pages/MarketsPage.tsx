@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, RefreshCw, X } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isAddress, type Address } from 'viem'
 import { StatusBadge } from '../components/shared/StatusBadge'
+import { Modal } from '../components/ui/Modal'
+import { DeskCardSkeleton } from '../components/ui/Skeleton'
 import { WAD } from '../lib/contracts'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import { discoverAllDesks, registerKnownDeskAddress, type DeskSnapshot } from '../lib/desks'
@@ -79,78 +80,60 @@ export function MarketsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Dialog.Root open={dialogOpen} onOpenChange={setDialogOpen}>
-            <Dialog.Trigger asChild>
-              <button
-                type="button"
-                className="swiss-btn-secondary px-4 py-2 text-[13px]"
-              >
-                <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
-                Custom desk
-              </button>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-[100] bg-ink/35 backdrop-blur-[2px]" />
-              <Dialog.Content className="fixed left-1/2 top-1/2 z-[110] w-[calc(100%-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 border border-hairline bg-surface p-6 shadow-xl">
-                <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
-                  <div>
-                    <Dialog.Title className="text-[18px] font-medium tracking-tight text-ink">
-                      Track custom desk
-                    </Dialog.Title>
-                    <Dialog.Description className="mt-1 text-[13px] text-ink-muted">
-                      Load any MoongladeDeskHook contract deployed on Base mainnet.
-                    </Dialog.Description>
-                  </div>
-                  <Dialog.Close asChild>
-                    <button
-                      type="button"
-                      aria-label="Close modal"
-                      className="p-1 text-ink-muted hover:text-ink"
-                    >
-                      <X className="h-4 w-4" strokeWidth={1.5} />
-                    </button>
-                  </Dialog.Close>
-                </div>
+          <button
+            type="button"
+            onClick={() => setDialogOpen(true)}
+            className="swiss-btn-secondary px-4 py-2 text-[13px]"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
+            Custom desk
+          </button>
 
-                <form onSubmit={handleAddCustomDesk} className="mt-5 space-y-4">
-                  <div>
-                    <label
-                      htmlFor="custom-desk-address"
-                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
-                    >
-                      Desk hook address
-                    </label>
-                    <input
-                      id="custom-desk-address"
-                      name="customDeskAddress"
-                      type="text"
-                      value={customHook}
-                      onChange={(e) => {
-                        setCustomHook(e.target.value)
-                        setCustomError(null)
-                      }}
-                      placeholder="0x..."
-                      className="mt-2 h-11 w-full border border-hairline bg-canvas px-3 font-mono text-[13px] text-ink outline-none focus:border-ink"
-                    />
-                    {customError && (
-                      <p className="mt-2 text-[12px] text-[var(--color-danger)]">{customError}</p>
-                    )}
-                  </div>
+          <Modal
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            title="Track custom desk"
+            description="Load any MoongladeDeskHook contract deployed on Base mainnet."
+          >
+            <form onSubmit={handleAddCustomDesk} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="custom-desk-address"
+                  className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
+                >
+                  Desk hook address
+                </label>
+                <input
+                  id="custom-desk-address"
+                  name="customDeskAddress"
+                  type="text"
+                  value={customHook}
+                  onChange={(e) => {
+                    setCustomHook(e.target.value)
+                    setCustomError(null)
+                  }}
+                  placeholder="0x..."
+                  className="mt-2 h-11 w-full border border-hairline bg-canvas px-3 font-mono text-[13px] text-ink outline-none focus:border-ink"
+                />
+                {customError && (
+                  <p className="mt-2 text-[12px] text-[var(--color-danger)]">{customError}</p>
+                )}
+              </div>
 
-                  <div className="flex justify-end gap-2 pt-2">
-                    <Dialog.Close asChild>
-                      <button type="button" className="swiss-btn-secondary px-4 py-2 text-[13px]">
-                        Cancel
-                      </button>
-                    </Dialog.Close>
-                    <button type="submit" className="swiss-btn-primary px-5 py-2 text-[13px]">
-                      Add desk
-                    </button>
-                  </div>
-                </form>
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDialogOpen(false)}
+                  className="swiss-btn-secondary px-4 py-2 text-[13px]"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="swiss-btn-primary px-5 py-2 text-[13px]">
+                  Add desk
+                </button>
+              </div>
+            </form>
+          </Modal>
         </div>
       </header>
 
@@ -203,17 +186,25 @@ export function MarketsPage() {
       </div>
 
       {discovery.isError ? (
-        <div className="mt-8 border border-hairline bg-surface p-8">
-          <p className="text-[15px] font-medium text-ink">Unable to reach Base RPC.</p>
-          <p className="mt-1 text-[13px] text-ink-muted">
-            Check your network connection and retry reading onchain desks.
-          </p>
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 border border-hairline bg-surface p-8 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-[15px] font-medium text-ink">Unable to reach Base RPC.</p>
+            <p className="mt-1 text-[13px] text-ink-secondary">
+              Check your network connection and retry reading onchain desks.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void discovery.refetch()}
+            className="swiss-btn-secondary px-4 py-2 text-[13px]"
+          >
+            Retry
+          </button>
         </div>
       ) : discovery.isLoading ? (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {[0, 1].map((idx) => (
-            <div key={idx} className="h-[268px] border border-hairline bg-surface p-7 opacity-60" />
-          ))}
+          <DeskCardSkeleton />
+          <DeskCardSkeleton />
         </div>
       ) : visibleDesks.length === 0 ? (
         <div className="mt-8 border border-hairline bg-surface p-8">

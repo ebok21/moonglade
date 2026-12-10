@@ -65,13 +65,13 @@ export function MarketsPage() {
     <div className="mx-auto max-w-[960px] px-4 py-10 sm:px-6 sm:py-14">
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
             Fixed-term markets · Base
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
             Choose a desk.
           </h1>
-          <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.55] text-muted">
+          <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.55] text-ink-muted">
             Fixed-rate lending and borrowing settled on Morpho Midnight. Pick a live desk to trade
             or redeem notes at maturity.
           </p>
@@ -96,7 +96,7 @@ export function MarketsPage() {
                     <Dialog.Title className="text-[18px] font-medium tracking-tight text-ink">
                       Track custom desk
                     </Dialog.Title>
-                    <Dialog.Description className="mt-1 text-[13px] text-muted">
+                    <Dialog.Description className="mt-1 text-[13px] text-ink-muted">
                       Load any MoongladeDeskHook contract deployed on Base mainnet.
                     </Dialog.Description>
                   </div>
@@ -104,7 +104,7 @@ export function MarketsPage() {
                     <button
                       type="button"
                       aria-label="Close modal"
-                      className="p-1 text-muted hover:text-ink"
+                      className="p-1 text-ink-muted hover:text-ink"
                     >
                       <X className="h-4 w-4" strokeWidth={1.5} />
                     </button>
@@ -115,7 +115,7 @@ export function MarketsPage() {
                   <div>
                     <label
                       htmlFor="custom-desk-address"
-                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted"
+                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
                     >
                       Desk hook address
                     </label>
@@ -171,7 +171,7 @@ export function MarketsPage() {
                 className={`border-b pb-1 transition-colors ${
                   active
                     ? 'border-ink font-medium text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -181,7 +181,7 @@ export function MarketsPage() {
         </div>
 
         <div className="flex items-center gap-4 text-[13px]">
-          <span className="tabular-nums text-muted">
+          <span className="tabular-nums text-ink-muted">
             {discovery.isLoading
               ? 'Loading desks…'
               : `${visibleDesks.length} ${visibleDesks.length === 1 ? 'desk' : 'desks'}`}
@@ -190,7 +190,7 @@ export function MarketsPage() {
             type="button"
             onClick={() => void discovery.refetch()}
             aria-label="Refresh markets"
-            className="inline-flex items-center gap-1.5 text-muted hover:text-ink"
+            className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${discovery.isFetching ? 'animate-spin' : ''}`} />
             Refresh
@@ -204,7 +204,7 @@ export function MarketsPage() {
       {discovery.isError ? (
         <div className="mt-8 border border-hairline bg-surface p-8">
           <p className="text-[15px] font-medium text-ink">Unable to reach Base RPC.</p>
-          <p className="mt-1 text-[13px] text-muted">
+          <p className="mt-1 text-[13px] text-ink-muted">
             Check your network connection and retry reading onchain desks.
           </p>
         </div>
@@ -243,7 +243,7 @@ export function MarketsPage() {
                       </h2>
                       <DeskStatusBadge desk={desk} />
                     </div>
-                    <p className="mt-1 font-mono text-[11px] text-muted">
+                    <p className="mt-1 font-mono text-[11px] text-ink-muted">
                       Desk {shortAddress(desk.hookAddress)} · Maker {shortAddress(desk.maker)}
                     </p>
                   </div>
@@ -251,32 +251,32 @@ export function MarketsPage() {
 
                 <div className="mt-6 grid grid-cols-2 gap-y-5 gap-x-6 sm:grid-cols-4">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-muted">Fixed rate</p>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">Fixed rate</p>
                     <p className="mt-1 text-[26px] font-medium leading-none tracking-tight text-ink tabular-nums">
                       {desk.desk.rate > 0 ? `${desk.desk.rate.toFixed(2)}%` : '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-muted">Fee</p>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">Fee</p>
                     <p className="mt-2 text-[15px] font-medium text-ink tabular-nums">
                       {(desk.desk.feeBps / 100).toFixed(2)}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-muted">Maturity</p>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">Maturity</p>
                     <p className="mt-2 whitespace-nowrap text-[15px] font-medium text-ink tabular-nums">
                       {formatDateUtc(desk.desk.maturity)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-muted">Curve</p>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">Curve</p>
                     <p className="mt-2 text-[15px] font-medium text-ink">{desk.curveName}</p>
                   </div>
                 </div>
               </div>
 
               <div className="mt-6 border-t border-hairline pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-muted">
                   <span className="tabular-nums">
                     Cash budget:{' '}
                     <strong className="font-medium text-ink">
@@ -289,7 +289,7 @@ export function MarketsPage() {
                     <strong className="font-medium text-ink">{formatLtv(desk.lltv)}</strong>
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-muted">
+                <p className="mt-1 text-[11px] text-ink-muted">
                   Live rate reflects current onchain swap curve and remaining desk budgets.
                 </p>
 
@@ -307,7 +307,7 @@ export function MarketsPage() {
       )}
 
       {failedDesks.length > 0 && (
-        <p className="mt-6 font-mono text-[11px] text-muted">
+        <p className="mt-6 font-mono text-[11px] text-ink-muted">
           {failedDesks.length} custom address(es) could not be read as a desk hook (
           {failedDesks.map((f) => shortAddress(f.hookAddress)).join(', ')}).
         </p>

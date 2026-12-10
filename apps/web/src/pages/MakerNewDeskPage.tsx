@@ -48,13 +48,13 @@ export function MakerNewDeskPage() {
       <div className="mb-6 flex items-center justify-between gap-4">
         <Link
           to="/maker"
-          className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink"
         >
           <span aria-hidden="true">←</span>
           Make markets
         </Link>
         {wizard.resolvedNote && (
-          <span className="font-mono text-[11px] text-muted">
+          <span className="font-mono text-[11px] text-ink-muted">
             Note {shortAddress(wizard.resolvedNote)}
           </span>
         )}
@@ -82,7 +82,7 @@ export function MakerNewDeskPage() {
                 className={`border-b-2 px-3 py-3.5 text-center text-[12px] transition-colors sm:text-[13px] ${
                   active
                     ? 'border-ink font-medium text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -133,11 +133,11 @@ export function MakerNewDeskPage() {
                 )}
 
                 {wizard.marketLoading ? (
-                  <p className="mt-2 text-[12px] text-muted">Reading Midnight market…</p>
+                  <p className="mt-2 text-[12px] text-ink-muted">Reading Midnight market…</p>
                 ) : wizard.marketError ? (
                   <p className="mt-2 text-[12px] text-[var(--color-danger)]">{wizard.marketError}</p>
                 ) : wizard.marketInfo ? (
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-muted">
                     <span>
                       {wizard.marketInfo.loanToken.symbol} ·{' '}
                       {wizard.marketInfo.collaterals.map((c) => c.token.symbol).join('/')} · Matures{' '}
@@ -161,7 +161,7 @@ export function MakerNewDeskPage() {
 
               <div className="grid gap-4 border-t border-hairline pt-6 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="wizard-fee-bps" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-fee-bps" className="block text-[12px] text-ink-muted">
                     Swap fee (bps)
                   </label>
                   <input
@@ -174,7 +174,7 @@ export function MakerNewDeskPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="wizard-vloan" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-vloan" className="block text-[12px] text-ink-muted">
                     Cash budget ({loanSymbol})
                   </label>
                   <input
@@ -187,7 +187,7 @@ export function MakerNewDeskPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="wizard-vnote" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-vnote" className="block text-[12px] text-ink-muted">
                     Note budget (mgNOTE)
                   </label>
                   <input
@@ -202,7 +202,7 @@ export function MakerNewDeskPage() {
               </div>
 
               <div className="flex items-center justify-between border-t border-hairline pt-4 text-[13px]">
-                <span className="text-muted">Quoted starting rate</span>
+                <span className="text-ink-muted">Quoted starting rate</span>
                 <span className="font-medium text-ink tabular-nums">
                   {wizard.previewError ? 'Unavailable' : previewAprDisplay}
                 </span>
@@ -213,7 +213,7 @@ export function MakerNewDeskPage() {
                   type="button"
                   aria-expanded={advancedPricingOpen}
                   onClick={() => setAdvancedPricingOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink"
+                  className="inline-flex items-center gap-1 text-[12px] text-ink-muted hover:text-ink"
                 >
                   <span>Advanced curve settings</span>
                   <ChevronDown
@@ -224,7 +224,7 @@ export function MakerNewDeskPage() {
                 {advancedPricingOpen && (
                   <div className="mt-3 grid gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="wizard-sensitivity" className="block text-[12px] text-muted">
+                      <label htmlFor="wizard-sensitivity" className="block text-[12px] text-ink-muted">
                         YieldSpace sensitivity
                       </label>
                       <input
@@ -237,7 +237,7 @@ export function MakerNewDeskPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="wizard-rate-floor" className="block text-[12px] text-muted">
+                      <label htmlFor="wizard-rate-floor" className="block text-[12px] text-ink-muted">
                         Minimum rate floor (%)
                       </label>
                       <input
@@ -274,7 +274,7 @@ export function MakerNewDeskPage() {
             <div className="space-y-6">
               {wizard.marketInfo && wizard.marketInfo.collaterals.length > 0 && (
                 <div>
-                  <label htmlFor="wizard-collateral-index" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-collateral-index" className="block text-[12px] text-ink-muted">
                     Collateral asset
                   </label>
                   <select
@@ -294,7 +294,7 @@ export function MakerNewDeskPage() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="wizard-max-debt" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-max-debt" className="block text-[12px] text-ink-muted">
                     Max shared debt ({loanSymbol})
                   </label>
                   <input
@@ -307,7 +307,7 @@ export function MakerNewDeskPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="wizard-max-coll" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-max-coll" className="block text-[12px] text-ink-muted">
                     Max collateral ({collSymbol})
                   </label>
                   <input
@@ -320,7 +320,7 @@ export function MakerNewDeskPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="wizard-util-pct" className="block text-[12px] text-muted">
+                  <label htmlFor="wizard-util-pct" className="block text-[12px] text-ink-muted">
                     Target utilization (%)
                   </label>
                   <input
@@ -339,7 +339,7 @@ export function MakerNewDeskPage() {
                   type="button"
                   aria-expanded={advancedRiskOpen}
                   onClick={() => setAdvancedRiskOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink"
+                  className="inline-flex items-center gap-1 text-[12px] text-ink-muted hover:text-ink"
                 >
                   <span>Advanced guardrails & allowances</span>
                   <ChevronDown
@@ -351,7 +351,7 @@ export function MakerNewDeskPage() {
                   <div className="mt-3 space-y-4 border-t border-hairline pt-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="wizard-max-mint-front" className="block text-[12px] text-muted">
+                        <label htmlFor="wizard-max-mint-front" className="block text-[12px] text-ink-muted">
                           Max upfront mint ({loanSymbol})
                         </label>
                         <input
@@ -364,7 +364,7 @@ export function MakerNewDeskPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="wizard-max-burn-cost" className="block text-[12px] text-muted">
+                        <label htmlFor="wizard-max-burn-cost" className="block text-[12px] text-ink-muted">
                           Max burn cost ({loanSymbol})
                         </label>
                         <input
@@ -432,19 +432,19 @@ export function MakerNewDeskPage() {
             <div className="space-y-6">
               <dl className="grid grid-cols-2 gap-4 border-b border-hairline pb-5 text-[13px] sm:grid-cols-3">
                 <div>
-                  <dt className="text-muted">Cash / Note budget</dt>
+                  <dt className="text-ink-muted">Cash / Note budget</dt>
                   <dd className="mt-1 font-medium text-ink tabular-nums">
                     {wizard.virtualLoan} {loanSymbol} / {wizard.virtualNote}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted">Max debt</dt>
+                  <dt className="text-ink-muted">Max debt</dt>
                   <dd className="mt-1 font-medium text-ink tabular-nums">
                     {wizard.maxDebt} {loanSymbol}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted">Max collateral</dt>
+                  <dt className="text-ink-muted">Max collateral</dt>
                   <dd className="mt-1 font-medium text-ink tabular-nums">
                     {wizard.maxCollateral} {collSymbol}
                   </dd>
@@ -453,7 +453,7 @@ export function MakerNewDeskPage() {
 
               {!wizard.isConnected ? (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[13px] text-muted">Connect maker wallet to deploy.</span>
+                  <span className="text-[13px] text-ink-muted">Connect maker wallet to deploy.</span>
                   <WalletSlot primary />
                 </div>
               ) : wizard.isWrongChain ? (
@@ -479,7 +479,7 @@ export function MakerNewDeskPage() {
                     <button
                       type="button"
                       onClick={() => setAttachHookOpen((prev) => !prev)}
-                      className="text-[12px] text-muted hover:text-ink hover:underline"
+                      className="text-[12px] text-ink-muted hover:text-ink hover:underline"
                     >
                       Already deployed a hook? Attach existing address
                     </button>
@@ -507,7 +507,7 @@ export function MakerNewDeskPage() {
               ) : (
                 <div className="space-y-5">
                   <div className="flex items-center justify-between text-[13px]">
-                    <span className="text-muted">Desk hook deployed</span>
+                    <span className="text-ink-muted">Desk hook deployed</span>
                     <span className="font-mono text-ink">{shortAddress(wizard.hookAddress)}</span>
                   </div>
 
@@ -543,7 +543,7 @@ export function MakerNewDeskPage() {
               {(wizard.error || wizard.status) && (
                 <p
                   className={`text-[12px] ${
-                    wizard.error ? 'text-[var(--color-danger)]' : 'text-muted'
+                    wizard.error ? 'text-[var(--color-danger)]' : 'text-ink-muted'
                   }`}
                 >
                   {wizard.error ?? wizard.status}
@@ -559,7 +559,7 @@ export function MakerNewDeskPage() {
                   ← Back
                 </button>
                 {wizard.snap && (
-                  <span className="text-[12px] text-muted tabular-nums">
+                  <span className="text-[12px] text-ink-muted tabular-nums">
                     Wallet balance:{' '}
                     {formatTokenAmount(
                       wizard.snap.budgets.makerWalletCash,

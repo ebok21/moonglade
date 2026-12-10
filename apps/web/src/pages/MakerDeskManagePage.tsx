@@ -78,7 +78,7 @@ export function MakerDeskManagePage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/maker"
-          className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink"
         >
           <span aria-hidden="true">←</span>
           Make markets
@@ -95,7 +95,7 @@ export function MakerDeskManagePage() {
       ) : ops.queryError || !snap ? (
         <div className="border border-hairline bg-surface p-8">
           <p className="text-[15px] text-ink">Unable to load desk snapshot.</p>
-          <p className="mt-1 text-[13px] text-muted">{ops.queryError ?? 'Unknown desk address.'}</p>
+          <p className="mt-1 text-[13px] text-ink-muted">{ops.queryError ?? 'Unknown desk address.'}</p>
         </div>
       ) : (
         <>
@@ -114,14 +114,14 @@ export function MakerDeskManagePage() {
                 <StatusBadge label="Paused" tone="danger" />
               )}
             </div>
-            <p className="mt-1.5 font-mono text-[12px] text-muted">
+            <p className="mt-1.5 font-mono text-[12px] text-ink-muted">
               Desk {shortAddress(snap.hookAddress)} · Maker {shortAddress(snap.maker)} · Matures{' '}
               {formatDateUtc(snap.desk.maturity)}
             </p>
           </header>
 
           {ops.siblingDesks.length > 0 && (
-            <div className="mt-6 border border-hairline bg-surface px-5 py-3.5 text-[13px] text-muted">
+            <div className="mt-6 border border-hairline bg-surface px-5 py-3.5 text-[13px] text-ink-muted">
               Shared Morpho Midnight position is active across{' '}
               <strong className="font-medium text-ink">
                 {ops.siblingDesks.length + 1} desks
@@ -132,21 +132,21 @@ export function MakerDeskManagePage() {
 
           <div className="mt-6 grid grid-cols-1 border border-hairline bg-surface sm:grid-cols-3">
             <div className="border-b border-hairline p-5 sm:border-b-0 sm:border-r">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Shared debt</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Shared debt</p>
               <p className="mt-1.5 text-[24px] font-medium text-ink tabular-nums">
                 {formatTokenAmount(snap.makerPosition.debt, snap.loanToken.decimals, 2)}{' '}
                 {snap.loanToken.symbol}
               </p>
             </div>
             <div className="border-b border-hairline p-5 sm:border-b-0 sm:border-r">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Posted collateral</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Posted collateral</p>
               <p className="mt-1.5 text-[24px] font-medium text-ink tabular-nums">
                 {formatTokenAmount(snap.makerPosition.postedCollateral, snap.collateralToken.decimals, 4)}{' '}
                 {snap.collateralToken.symbol}
               </p>
             </div>
             <div className="p-5">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Aqua virtual budgets</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Aqua virtual budgets</p>
               <p className="mt-1.5 text-[15px] font-medium text-ink tabular-nums">
                 {formatTokenAmount(snap.budgets.cashBudget, snap.loanToken.decimals, 2)}{' '}
                 {snap.loanToken.symbol} /{' '}
@@ -174,7 +174,7 @@ export function MakerDeskManagePage() {
                     className={`border-b-2 py-3.5 text-center text-[13px] transition-colors ${
                       active
                         ? 'border-ink font-medium text-ink'
-                        : 'border-transparent text-muted hover:text-ink'
+                        : 'border-transparent text-ink-muted hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -188,36 +188,36 @@ export function MakerDeskManagePage() {
                 <div className="space-y-6">
                   <dl className="grid gap-x-8 gap-y-4 text-[13px] sm:grid-cols-2">
                     <div className="flex justify-between border-b border-hairline pb-2.5">
-                      <dt className="text-muted">Fixed rate</dt>
+                      <dt className="text-ink-muted">Fixed rate</dt>
                       <dd className="font-medium text-ink tabular-nums">
                         {snap.desk.rate > 0 ? `${snap.desk.rate.toFixed(2)}% APR` : '—'}
                       </dd>
                     </div>
                     <div className="flex justify-between border-b border-hairline pb-2.5">
-                      <dt className="text-muted">Swap fee</dt>
+                      <dt className="text-ink-muted">Swap fee</dt>
                       <dd className="font-medium text-ink tabular-nums">
                         {(snap.desk.feeBps / 100).toFixed(2)}%
                       </dd>
                     </div>
                     <div className="flex justify-between border-b border-hairline pb-2.5">
-                      <dt className="text-muted">Curve model</dt>
+                      <dt className="text-ink-muted">Curve model</dt>
                       <dd className="font-medium text-ink">{snap.curveName}</dd>
                     </div>
                     <div className="flex justify-between border-b border-hairline pb-2.5">
-                      <dt className="text-muted">Max LTV</dt>
+                      <dt className="text-ink-muted">Max LTV</dt>
                       <dd className="font-medium text-ink tabular-nums">
                         {((Number(snap.lltv) / Number(WAD)) * 100).toFixed(0)}%
                       </dd>
                     </div>
                     <div className="flex justify-between border-b border-hairline pb-2.5">
-                      <dt className="text-muted">Max debt cap</dt>
+                      <dt className="text-ink-muted">Max debt cap</dt>
                       <dd className="font-medium text-ink tabular-nums">
                         {formatTokenAmount(snap.riskConfig.maxDebt, snap.loanToken.decimals, 2)}{' '}
                         {snap.loanToken.symbol}
                       </dd>
                     </div>
                     <div className="flex justify-between border-b border-hairline pb-2.5">
-                      <dt className="text-muted">Auto-burn notes</dt>
+                      <dt className="text-ink-muted">Auto-burn notes</dt>
                       <dd className="font-medium text-ink">
                         {snap.riskConfig.autoBurn ? 'Enabled' : 'Disabled'}
                       </dd>
@@ -229,7 +229,7 @@ export function MakerDeskManagePage() {
                       type="button"
                       aria-expanded={contractsOpen}
                       onClick={() => setContractsOpen((prev) => !prev)}
-                      className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink"
+                      className="inline-flex items-center gap-1 text-[12px] text-ink-muted hover:text-ink"
                     >
                       <span>Contracts & permissions</span>
                       <ChevronDown
@@ -238,7 +238,7 @@ export function MakerDeskManagePage() {
                     </button>
 
                     {contractsOpen && (
-                      <div className="mt-3 space-y-2 border-t border-hairline pt-3 text-[12px] text-muted">
+                      <div className="mt-3 space-y-2 border-t border-hairline pt-3 text-[12px] text-ink-muted">
                         <div className="flex justify-between">
                           <span>Desk hook</span>
                           <a
@@ -290,18 +290,18 @@ export function MakerDeskManagePage() {
                 <form onSubmit={handleReconfigureSubmit} className="space-y-6">
                   {!ops.isConnected ? (
                     <div className="flex items-center justify-between border border-hairline bg-canvas p-4">
-                      <span className="text-[13px] text-muted">Connect maker wallet to update strategy.</span>
+                      <span className="text-[13px] text-ink-muted">Connect maker wallet to update strategy.</span>
                       <WalletSlot primary />
                     </div>
                   ) : !ops.isMakerOwner ? (
-                    <p className="border border-hairline bg-canvas p-4 text-[13px] text-muted">
+                    <p className="border border-hairline bg-canvas p-4 text-[13px] text-ink-muted">
                       Connected wallet does not own this desk (maker is {shortAddress(snap.maker)}).
                     </p>
                   ) : null}
 
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="manage-fee-bps" className="block text-[12px] text-muted">
+                      <label htmlFor="manage-fee-bps" className="block text-[12px] text-ink-muted">
                         Swap fee (bps)
                       </label>
                       <input
@@ -313,7 +313,7 @@ export function MakerDeskManagePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="manage-vloan" className="block text-[12px] text-muted">
+                      <label htmlFor="manage-vloan" className="block text-[12px] text-ink-muted">
                         Cash budget ({snap.loanToken.symbol})
                       </label>
                       <input
@@ -325,7 +325,7 @@ export function MakerDeskManagePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="manage-vnote" className="block text-[12px] text-muted">
+                      <label htmlFor="manage-vnote" className="block text-[12px] text-ink-muted">
                         Note budget ({snap.noteToken.symbol})
                       </label>
                       <input
@@ -340,7 +340,7 @@ export function MakerDeskManagePage() {
 
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label htmlFor="manage-max-debt" className="block text-[12px] text-muted">
+                      <label htmlFor="manage-max-debt" className="block text-[12px] text-ink-muted">
                         Max shared debt ({snap.loanToken.symbol})
                       </label>
                       <input
@@ -352,7 +352,7 @@ export function MakerDeskManagePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="manage-max-coll" className="block text-[12px] text-muted">
+                      <label htmlFor="manage-max-coll" className="block text-[12px] text-ink-muted">
                         Max collateral ({snap.collateralToken.symbol})
                       </label>
                       <input
@@ -364,7 +364,7 @@ export function MakerDeskManagePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="manage-util-pct" className="block text-[12px] text-muted">
+                      <label htmlFor="manage-util-pct" className="block text-[12px] text-ink-muted">
                         Target utilization (%)
                       </label>
                       <input
@@ -384,7 +384,7 @@ export function MakerDeskManagePage() {
                       type="button"
                       aria-expanded={advancedEditOpen}
                       onClick={() => setAdvancedEditOpen((prev) => !prev)}
-                      className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink"
+                      className="inline-flex items-center gap-1 text-[12px] text-ink-muted hover:text-ink"
                     >
                       <span>Advanced curve & mint limits</span>
                       <ChevronDown
@@ -396,7 +396,7 @@ export function MakerDeskManagePage() {
                       <div className="mt-3 space-y-4 border-t border-hairline pt-4">
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
-                            <label htmlFor="manage-sensitivity" className="block text-[12px] text-muted">
+                            <label htmlFor="manage-sensitivity" className="block text-[12px] text-ink-muted">
                               Sensitivity
                             </label>
                             <input
@@ -410,7 +410,7 @@ export function MakerDeskManagePage() {
                             />
                           </div>
                           <div>
-                            <label htmlFor="manage-rate-floor" className="block text-[12px] text-muted">
+                            <label htmlFor="manage-rate-floor" className="block text-[12px] text-ink-muted">
                               Rate floor (%)
                             </label>
                             <input
@@ -424,7 +424,7 @@ export function MakerDeskManagePage() {
                             />
                           </div>
                           <div>
-                            <label htmlFor="manage-max-mint-front" className="block text-[12px] text-muted">
+                            <label htmlFor="manage-max-mint-front" className="block text-[12px] text-ink-muted">
                               Max mint front ({snap.loanToken.symbol})
                             </label>
                             <input
@@ -438,7 +438,7 @@ export function MakerDeskManagePage() {
                             />
                           </div>
                           <div>
-                            <label htmlFor="manage-max-burn-cost" className="block text-[12px] text-muted">
+                            <label htmlFor="manage-max-burn-cost" className="block text-[12px] text-ink-muted">
                               Max burn cost ({snap.loanToken.symbol})
                             </label>
                             <input
@@ -480,7 +480,7 @@ export function MakerDeskManagePage() {
               {tab === 'unwind' && (
                 <div className="space-y-6">
                   {!ops.isMakerOwner && (
-                    <p className="border border-hairline bg-canvas p-4 text-[13px] text-muted">
+                    <p className="border border-hairline bg-canvas p-4 text-[13px] text-ink-muted">
                       Connect the maker owner wallet ({shortAddress(snap.maker)}) to pause or unwind.
                     </p>
                   )}
@@ -488,7 +488,7 @@ export function MakerDeskManagePage() {
                   <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-center">
                     <div>
                       <p className="text-[14px] font-medium text-ink">1. Pause & dock desk</p>
-                      <p className="mt-0.5 text-[12px] text-muted">
+                      <p className="mt-0.5 text-[12px] text-ink-muted">
                         Deactivates hook callbacks and zeroes Aqua strategy budgets.
                       </p>
                     </div>
@@ -509,7 +509,7 @@ export function MakerDeskManagePage() {
                   <div className="space-y-4 border-b border-hairline pb-5">
                     <div>
                       <p className="text-[14px] font-medium text-ink">2. Settle shared debt</p>
-                      <p className="mt-0.5 text-[12px] text-muted tabular-nums">
+                      <p className="mt-0.5 text-[12px] text-ink-muted tabular-nums">
                         Held notes: {formatTokenAmount(snap.budgets.makerWalletNotes, snap.noteToken.decimals, 4)}{' '}
                         {snap.noteToken.symbol} · Shared debt:{' '}
                         {formatTokenAmount(snap.makerPosition.debt, snap.loanToken.decimals, 4)}{' '}
@@ -519,7 +519,7 @@ export function MakerDeskManagePage() {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="unwind-burn-shares" className="block text-[12px] text-muted">
+                        <label htmlFor="unwind-burn-shares" className="block text-[12px] text-ink-muted">
                           Burn {snap.noteToken.symbol} to cancel debt
                         </label>
                         <div className="mt-1.5 flex gap-2">
@@ -543,7 +543,7 @@ export function MakerDeskManagePage() {
                       </div>
 
                       <div>
-                        <label htmlFor="unwind-repay-debt" className="block text-[12px] text-muted">
+                        <label htmlFor="unwind-repay-debt" className="block text-[12px] text-ink-muted">
                           Repay {snap.loanToken.symbol} debt directly
                         </label>
                         <div className="mt-1.5 flex gap-2">
@@ -572,7 +572,7 @@ export function MakerDeskManagePage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-[14px] font-medium text-ink">3. Withdraw collateral</p>
-                        <p className="mt-0.5 text-[12px] text-muted tabular-nums">
+                        <p className="mt-0.5 text-[12px] text-ink-muted tabular-nums">
                           Posted:{' '}
                           {formatTokenAmount(
                             snap.makerPosition.allCollaterals[withdrawColIndex] ??
@@ -627,7 +627,7 @@ export function MakerDeskManagePage() {
               {(ops.error || ops.status) && (
                 <p
                   className={`mt-5 border-t border-hairline pt-4 text-[12px] ${
-                    ops.error ? 'text-[var(--color-danger)]' : 'text-muted'
+                    ops.error ? 'text-[var(--color-danger)]' : 'text-ink-muted'
                   }`}
                 >
                   {ops.error ?? ops.status}

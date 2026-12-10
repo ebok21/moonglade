@@ -135,13 +135,13 @@ export function DeskPage() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/markets"
-          className="inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink"
         >
           <span aria-hidden="true">←</span>
           Markets
         </Link>
 
-        <div className="flex items-center gap-2.5 text-[12px] text-muted">
+        <div className="flex items-center gap-2.5 text-[12px] text-ink-muted">
           {snap ? (
             <>
               <span className="font-medium text-ink">
@@ -183,7 +183,7 @@ export function DeskPage() {
                 className={`border-b-2 py-3.5 text-center text-[13px] transition-colors ${
                   active
                     ? 'border-ink font-medium text-ink'
-                    : 'border-transparent text-muted hover:text-ink'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -195,7 +195,7 @@ export function DeskPage() {
         {tab !== 'redeem' ? (
           <div>
             <div className="p-6 sm:p-7">
-              <div className="flex items-center justify-between gap-2 text-[12px] text-muted">
+              <div className="flex items-center justify-between gap-2 text-[12px] text-ink-muted">
                 <label htmlFor="trade-amount" className="font-medium text-ink">
                   {tradeMode === 'lend'
                     ? 'Amount to lend'
@@ -240,7 +240,7 @@ export function DeskPage() {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-transparent text-[38px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-muted/40 focus:outline-none tabular-nums sm:text-[44px]"
+                  className="w-full bg-transparent text-[38px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-ink-muted/40 focus:outline-none tabular-nums sm:text-[44px]"
                 />
                 <span className="shrink-0 border border-hairline bg-canvas px-3 py-1.5 font-mono text-[12px] font-medium text-ink">
                   {tradeMode === 'sell'
@@ -262,7 +262,7 @@ export function DeskPage() {
                           tradeMaxBalance.raw,
                         )
                       }
-                      className="border border-hairline px-2.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-ink hover:text-ink"
+                      className="border border-hairline px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:border-ink hover:text-ink"
                     >
                       {frac === 1 ? 'Max' : `${Math.round(frac * 100)}%`}
                     </button>
@@ -272,7 +272,7 @@ export function DeskPage() {
 
               {tradeMode === 'borrow' && snap && (
                 <div className="mt-6 border-t border-hairline pt-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-muted">
                     <label htmlFor="collateral-amount" className="font-medium text-ink">
                       Add {snap.collateralToken.symbol} collateral (optional if already funded)
                     </label>
@@ -313,7 +313,7 @@ export function DeskPage() {
                       value={collateralAmount}
                       onChange={(e) => setCollateralAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full bg-transparent text-[28px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-muted/40 focus:outline-none tabular-nums"
+                      className="w-full bg-transparent text-[28px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-ink-muted/40 focus:outline-none tabular-nums"
                     />
                     <span className="shrink-0 border border-hairline bg-canvas px-3 py-1 font-mono text-[12px] font-medium text-ink">
                       {snap.collateralToken.symbol}
@@ -321,7 +321,7 @@ export function DeskPage() {
                   </div>
 
                   {trade.risk && (
-                    <p className="mt-2.5 text-[12px] text-muted tabular-nums">
+                    <p className="mt-2.5 text-[12px] text-ink-muted tabular-nums">
                       Borrow capacity: {formatTokenAmount(trade.risk.capacity, snap.loanToken.decimals, 2)}{' '}
                       {snap.loanToken.symbol} ({ltvPct}% max LTV). Debt after swap:{' '}
                       {formatTokenAmount(trade.risk.projectedDebt, snap.loanToken.decimals, 2)}{' '}
@@ -336,7 +336,7 @@ export function DeskPage() {
               <div className="border-t border-hairline px-6 py-4 text-[13px] sm:px-7">
                 <dl className="space-y-2.5">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">
+                    <dt className="text-ink-muted">
                       {tradeMode === 'lend'
                         ? 'Notes to receive'
                         : tradeMode === 'borrow'
@@ -363,19 +363,19 @@ export function DeskPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Fixed rate</dt>
+                    <dt className="text-ink-muted">Fixed rate</dt>
                     <dd className="text-ink tabular-nums">
                       {snap.desk.rate > 0 ? `${snap.desk.rate.toFixed(2)}% APR` : '—'}
                     </dd>
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Maturity</dt>
+                    <dt className="text-ink-muted">Maturity</dt>
                     <dd className="text-ink tabular-nums">{formatDateUtc(snap.desk.maturity)}</dd>
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Available capacity</dt>
+                    <dt className="text-ink-muted">Available capacity</dt>
                     <dd className="text-ink tabular-nums">
                       {formatTokenAmount(
                         tradeMode === 'lend' ? snap.budgets.noteBudget : snap.budgets.cashBudget,
@@ -391,7 +391,7 @@ export function DeskPage() {
                   type="button"
                   aria-expanded={detailsOpen}
                   onClick={() => setDetailsOpen((prev) => !prev)}
-                  className="mt-3.5 inline-flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-ink"
+                  className="mt-3.5 inline-flex items-center gap-1 text-[12px] text-ink-muted transition-colors hover:text-ink"
                 >
                   <span>Details</span>
                   <ChevronDown
@@ -401,7 +401,7 @@ export function DeskPage() {
                 </button>
 
                 {detailsOpen && (
-                  <div className="mt-3 space-y-2.5 border-t border-hairline pt-3 text-[12px] text-muted">
+                  <div className="mt-3 space-y-2.5 border-t border-hairline pt-3 text-[12px] text-ink-muted">
                     <div className="flex items-center justify-between gap-4">
                       <span>Slippage tolerance</span>
                       <div className="flex items-center gap-1.5">
@@ -413,7 +413,7 @@ export function DeskPage() {
                             className={`border px-2 py-0.5 font-mono text-[11px] transition-colors ${
                               slippageBps === bps
                                 ? 'border-ink bg-ink text-canvas'
-                                : 'border-hairline text-muted hover:text-ink'
+                                : 'border-hairline text-ink-muted hover:text-ink'
                             }`}
                           >
                             {(bps / 100).toFixed(1)}%
@@ -492,7 +492,7 @@ export function DeskPage() {
               {(trade.error || trade.status) && (
                 <p
                   className={`mb-3 text-[12px] ${
-                    trade.error ? 'text-[var(--color-danger)]' : 'text-muted'
+                    trade.error ? 'text-[var(--color-danger)]' : 'text-ink-muted'
                   }`}
                 >
                   {trade.error ?? trade.status}
@@ -524,7 +524,7 @@ export function DeskPage() {
         ) : (
           <div>
             <div className="p-6 sm:p-7">
-              <div className="flex items-center justify-between gap-2 text-[12px] text-muted">
+              <div className="flex items-center justify-between gap-2 text-[12px] text-ink-muted">
                 <label htmlFor="redeem-shares" className="font-medium text-ink">
                   Notes to redeem
                 </label>
@@ -563,7 +563,7 @@ export function DeskPage() {
                   value={redeemShares}
                   onChange={(e) => setRedeemShares(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-transparent text-[38px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-muted/40 focus:outline-none tabular-nums sm:text-[44px]"
+                  className="w-full bg-transparent text-[38px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-ink-muted/40 focus:outline-none tabular-nums sm:text-[44px]"
                 />
                 <span className="shrink-0 border border-hairline bg-canvas px-3 py-1.5 font-mono text-[12px] font-medium text-ink">
                   {redeem.state?.noteToken.symbol ?? snap?.noteToken.symbol ?? 'mgNOTE'}
@@ -577,7 +577,7 @@ export function DeskPage() {
                       key={frac}
                       type="button"
                       onClick={() => setRedeemFraction(frac)}
-                      className="border border-hairline px-2.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-ink hover:text-ink"
+                      className="border border-hairline px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:border-ink hover:text-ink"
                     >
                       {frac === 1 ? 'Max' : `${Math.round(frac * 100)}%`}
                     </button>
@@ -586,7 +586,7 @@ export function DeskPage() {
               )}
 
               {redeem.isDustZero && (
-                <label className="mt-4 flex items-center gap-2 text-[12px] text-muted">
+                <label className="mt-4 flex items-center gap-2 text-[12px] text-ink-muted">
                   <input
                     id="allow-dust-burn"
                     type="checkbox"
@@ -603,7 +603,7 @@ export function DeskPage() {
               <div className="border-t border-hairline px-6 py-4 text-[13px] sm:px-7">
                 <dl className="space-y-2.5">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Estimated proceeds</dt>
+                    <dt className="text-ink-muted">Estimated proceeds</dt>
                     <dd className="font-medium text-ink tabular-nums">
                       {redeem.parsedShares > 0n
                         ? `${formatTokenAmount(
@@ -616,7 +616,7 @@ export function DeskPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Maturity status</dt>
+                    <dt className="text-ink-muted">Maturity status</dt>
                     <dd className="text-ink tabular-nums">
                       {redeem.state.isMatured
                         ? `Matured (${formatDateUtc(redeem.state.maturity)})`
@@ -625,7 +625,7 @@ export function DeskPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Withdrawable liquidity</dt>
+                    <dt className="text-ink-muted">Withdrawable liquidity</dt>
                     <dd
                       className={`tabular-nums ${
                         redeem.liquidityShortfall
@@ -647,7 +647,7 @@ export function DeskPage() {
                   type="button"
                   aria-expanded={detailsOpen}
                   onClick={() => setDetailsOpen((prev) => !prev)}
-                  className="mt-3.5 inline-flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-ink"
+                  className="mt-3.5 inline-flex items-center gap-1 text-[12px] text-ink-muted transition-colors hover:text-ink"
                 >
                   <span>Details</span>
                   <ChevronDown
@@ -657,9 +657,9 @@ export function DeskPage() {
                 </button>
 
                 {detailsOpen && (
-                  <div className="mt-3 space-y-3 border-t border-hairline pt-3 text-[12px] text-muted">
+                  <div className="mt-3 space-y-3 border-t border-hairline pt-3 text-[12px] text-ink-muted">
                     <div>
-                      <label htmlFor="redeem-receiver" className="block text-muted">
+                      <label htmlFor="redeem-receiver" className="block text-ink-muted">
                         Custom recipient address (defaults to connected wallet)
                       </label>
                       <input
@@ -693,7 +693,7 @@ export function DeskPage() {
               {(redeem.error || redeem.status) && (
                 <p
                   className={`mb-3 text-[12px] ${
-                    redeem.error ? 'text-[var(--color-danger)]' : 'text-muted'
+                    redeem.error ? 'text-[var(--color-danger)]' : 'text-ink-muted'
                   }`}
                 >
                   {redeem.error ?? redeem.status}

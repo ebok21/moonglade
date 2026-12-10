@@ -6,13 +6,13 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import { APP_NAV_ITEMS } from '../../content/landing'
 import { LANDING_SECTIONS, useLandingScroll } from '../../hooks/useSectionScroll'
+import { DEFAULT_DESK_HOOK, explorerAddressUrl } from '../../lib/contracts'
 import { BrandWordmark } from '../shared/BrandWordmark'
 import { CommandPalette } from '../shared/CommandPalette'
 import { ThemeToggle } from '../shared/ThemeToggle'
 import { WalletSlot } from '../shared/WalletSlot'
 
-const DESK_EXPLORER =
-  'https://basescan.org/address/0x4c448fB2E4966d653F5A70Bb1eDd58EF926Cac1b'
+const DESK_EXPLORER = explorerAddressUrl(DEFAULT_DESK_HOOK)
 
 function routeLabel(pathname: string): string {
   if (pathname.startsWith('/docs')) return 'Docs'

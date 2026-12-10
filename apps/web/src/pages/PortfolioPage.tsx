@@ -53,12 +53,12 @@ function RedeemDialog({
               <Dialog.Title className="text-[18px] font-medium tracking-tight text-ink">
                 Redeem {state?.noteToken.symbol ?? 'mgNOTE'}
               </Dialog.Title>
-              <Dialog.Description className="mt-1 text-[13px] text-muted">
+              <Dialog.Description className="mt-1 text-[13px] text-ink-muted">
                 Burn matured notes to withdraw {state?.loanToken.symbol ?? 'loan'} proceeds.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
-              <button type="button" aria-label="Close modal" className="p-1 text-muted hover:text-ink">
+              <button type="button" aria-label="Close modal" className="p-1 text-ink-muted hover:text-ink">
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </Dialog.Close>
@@ -67,7 +67,7 @@ function RedeemDialog({
           {state && (
             <div className="mt-5 space-y-4">
               <div>
-                <div className="flex items-center justify-between text-[12px] text-muted">
+                <div className="flex items-center justify-between text-[12px] text-ink-muted">
                   <label htmlFor={`dialog-redeem-${noteAddress}`} className="font-medium text-ink">
                     Shares to redeem
                   </label>
@@ -101,7 +101,7 @@ function RedeemDialog({
               <div>
                 <label
                   htmlFor={`dialog-receiver-${noteAddress}`}
-                  className="block text-[12px] text-muted"
+                  className="block text-[12px] text-ink-muted"
                 >
                   Recipient (optional)
                 </label>
@@ -117,7 +117,7 @@ function RedeemDialog({
 
               <dl className="space-y-2 border-t border-hairline pt-3 text-[13px]">
                 <div className="flex justify-between">
-                  <dt className="text-muted">Estimated proceeds</dt>
+                  <dt className="text-ink-muted">Estimated proceeds</dt>
                   <dd className="font-medium text-ink tabular-nums">
                     {redeem.parsedShares > 0n
                       ? `${formatTokenAmount(
@@ -129,7 +129,7 @@ function RedeemDialog({
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted">Withdrawable liquidity</dt>
+                  <dt className="text-ink-muted">Withdrawable liquidity</dt>
                   <dd className="text-ink tabular-nums">
                     {formatTokenAmount(redeem.withdrawableLiquidity, state.loanToken.decimals, 2)}{' '}
                     {state.loanToken.symbol}
@@ -138,7 +138,7 @@ function RedeemDialog({
               </dl>
 
               {redeem.isDustZero && (
-                <label className="flex items-center gap-2 text-[12px] text-muted">
+                <label className="flex items-center gap-2 text-[12px] text-ink-muted">
                   <input
                     id={`dialog-dust-${noteAddress}`}
                     type="checkbox"
@@ -153,7 +153,7 @@ function RedeemDialog({
               {(redeem.error || redeem.status) && (
                 <p
                   className={`text-[12px] ${
-                    redeem.error ? 'text-[var(--color-danger)]' : 'text-muted'
+                    redeem.error ? 'text-[var(--color-danger)]' : 'text-ink-muted'
                   }`}
                 >
                   {redeem.error ?? redeem.status}
@@ -200,7 +200,7 @@ function BorrowPositionRow({ state }: { state: NotePositionState }) {
               tone={state.user.isHealthy ? 'active' : 'danger'}
             />
           </div>
-          <p className="mt-1 text-[12px] text-muted tabular-nums">
+          <p className="mt-1 text-[12px] text-ink-muted tabular-nums">
             Matures {formatDateUtc(state.maturity)} · Debt:{' '}
             <strong className="font-medium text-ink">
               {formatTokenAmount(state.user.debt, state.loanToken.decimals, 4)}{' '}
@@ -222,7 +222,7 @@ function BorrowPositionRow({ state }: { state: NotePositionState }) {
 
       <div className="mt-5 grid gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
         <div>
-          <div className="flex items-center justify-between text-[12px] text-muted">
+          <div className="flex items-center justify-between text-[12px] text-ink-muted">
             <label htmlFor={`repay-${state.marketId}`} className="font-medium text-ink">
               Repay debt
             </label>
@@ -267,7 +267,7 @@ function BorrowPositionRow({ state }: { state: NotePositionState }) {
 
         {activeCollateral && (
           <div>
-            <div className="flex items-center justify-between text-[12px] text-muted">
+            <div className="flex items-center justify-between text-[12px] text-ink-muted">
               <label htmlFor={`withdraw-${state.marketId}`} className="font-medium text-ink">
                 Withdraw {activeCollateral.token.symbol}
               </label>
@@ -331,7 +331,7 @@ function BorrowPositionRow({ state }: { state: NotePositionState }) {
       {(borrower.error || borrower.status) && (
         <p
           className={`mt-3 text-[12px] ${
-            borrower.error ? 'text-[var(--color-danger)]' : 'text-muted'
+            borrower.error ? 'text-[var(--color-danger)]' : 'text-ink-muted'
           }`}
         >
           {borrower.error ?? borrower.status}
@@ -431,13 +431,13 @@ export function PortfolioPage() {
     <div className="mx-auto max-w-[920px] px-4 py-10 sm:px-6 sm:py-14">
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
             Portfolio · Base
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
             Your positions.
           </h1>
-          <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.55] text-muted">
+          <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.55] text-ink-muted">
             Redeem matured lending notes, exit early on open desks, or repay debt and withdraw
             collateral.
           </p>
@@ -468,12 +468,12 @@ export function PortfolioPage() {
                     <Dialog.Title className="text-[18px] font-medium tracking-tight text-ink">
                       Track note contract
                     </Dialog.Title>
-                    <Dialog.Description className="mt-1 text-[13px] text-muted">
+                    <Dialog.Description className="mt-1 text-[13px] text-ink-muted">
                       Add any MoongladeNote contract address to monitor its balance and maturity.
                     </Dialog.Description>
                   </div>
                   <Dialog.Close asChild>
-                    <button type="button" aria-label="Close modal" className="p-1 text-muted hover:text-ink">
+                    <button type="button" aria-label="Close modal" className="p-1 text-ink-muted hover:text-ink">
                       <X className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </Dialog.Close>
@@ -483,7 +483,7 @@ export function PortfolioPage() {
                   <div>
                     <label
                       htmlFor="track-note-address"
-                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted"
+                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
                     >
                       Note address
                     </label>
@@ -521,13 +521,13 @@ export function PortfolioPage() {
 
       <div className="mt-8 grid grid-cols-1 border border-hairline bg-surface sm:grid-cols-2">
         <div className="border-b border-hairline p-6 sm:border-b-0 sm:border-r">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Total mgNOTE balance</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Total mgNOTE balance</p>
           <p className="mt-2 text-[28px] font-medium tracking-tight text-ink tabular-nums">
             {totalNotesDisplay}
           </p>
         </div>
         <div className="p-6">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Total borrow debt</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Total borrow debt</p>
           <p className="mt-2 text-[28px] font-medium tracking-tight text-ink tabular-nums">
             {totalDebtDisplay}
           </p>
@@ -538,7 +538,7 @@ export function PortfolioPage() {
         <div className="mt-8 flex flex-col items-start justify-between gap-4 border border-hairline bg-surface p-7 sm:flex-row sm:items-center">
           <div>
             <p className="text-[15px] font-medium text-ink">Connect wallet to view balances</p>
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="mt-1 text-[13px] text-ink-muted">
               Balances, redeemable notes, and Midnight debt load directly from Base mainnet.
             </p>
           </div>
@@ -552,7 +552,7 @@ export function PortfolioPage() {
               <div className="mt-4 h-28 border border-hairline bg-surface opacity-60" />
             ) : activeLending.length === 0 ? (
               <div className="mt-4 flex flex-col items-start justify-between gap-3 border border-hairline bg-surface p-6 sm:flex-row sm:items-center">
-                <p className="text-[14px] text-muted">No note balances held in this wallet.</p>
+                <p className="text-[14px] text-ink-muted">No note balances held in this wallet.</p>
                 <Link to="/markets" className="text-[13px] text-accent underline underline-offset-4">
                   Explore live desks →
                 </Link>
@@ -576,7 +576,7 @@ export function PortfolioPage() {
                             tone={note.isMatured ? 'active' : 'muted'}
                           />
                         </div>
-                        <p className="mt-1 text-[13px] text-muted tabular-nums">
+                        <p className="mt-1 text-[13px] text-ink-muted tabular-nums">
                           Balance:{' '}
                           <strong className="font-medium text-ink">
                             {formatTokenAmount(note.user.noteBalance, note.noteToken.decimals, 4)}{' '}
@@ -622,7 +622,7 @@ export function PortfolioPage() {
               <div className="mt-4 h-28 border border-hairline bg-surface opacity-60" />
             ) : activeBorrowing.length === 0 ? (
               <div className="mt-4 flex flex-col items-start justify-between gap-3 border border-hairline bg-surface p-6 sm:flex-row sm:items-center">
-                <p className="text-[14px] text-muted">No active debt or posted collateral.</p>
+                <p className="text-[14px] text-ink-muted">No active debt or posted collateral.</p>
                 <Link to="/markets" className="text-[13px] text-accent underline underline-offset-4">
                   Borrow on a desk →
                 </Link>

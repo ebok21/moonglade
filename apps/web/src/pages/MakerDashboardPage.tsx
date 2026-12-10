@@ -37,31 +37,31 @@ function DeskRow({ desk, owned }: { desk: DeskSnapshot; owned: boolean }) {
           {owned && <StatusBadge label="Your desk" tone="accent" />}
         </div>
 
-        <p className="mt-1.5 font-mono text-[11px] text-muted">
+        <p className="mt-1.5 font-mono text-[11px] text-ink-muted">
           Hook {shortAddress(desk.hookAddress)} · Maker {shortAddress(desk.maker)} · Matures{' '}
           {formatDateUtc(desk.desk.maturity)}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[13px] tabular-nums">
           <span>
-            <span className="text-muted">Rate </span>
+            <span className="text-ink-muted">Rate </span>
             <strong className="font-medium text-ink">
               {desk.desk.rate > 0 ? `${desk.desk.rate.toFixed(2)}%` : '—'}
             </strong>
           </span>
           <span>
-            <span className="text-muted">Fee </span>
+            <span className="text-ink-muted">Fee </span>
             <strong className="font-medium text-ink">{(desk.desk.feeBps / 100).toFixed(2)}%</strong>
           </span>
           <span>
-            <span className="text-muted">Cash budget </span>
+            <span className="text-ink-muted">Cash budget </span>
             <strong className="font-medium text-ink">
               {formatTokenAmount(desk.budgets.cashBudget, desk.loanToken.decimals, 2)}{' '}
               {desk.loanToken.symbol}
             </strong>
           </span>
           <span>
-            <span className="text-muted">Note budget </span>
+            <span className="text-ink-muted">Note budget </span>
             <strong className="font-medium text-ink">
               {formatTokenAmount(desk.budgets.noteBudget, desk.noteToken.decimals, 2)}{' '}
               {desk.noteToken.symbol}
@@ -156,13 +156,13 @@ export function MakerDashboardPage() {
     <div className="mx-auto max-w-[960px] px-4 py-10 sm:px-6 sm:py-14">
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
             Liquidity desks · Base
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
             Make markets.
           </h1>
-          <p className="mt-2.5 max-w-[56ch] text-[15px] leading-[1.55] text-muted">
+          <p className="mt-2.5 max-w-[56ch] text-[15px] leading-[1.55] text-ink-muted">
             Deploy custom YieldSpace swap curves backed by shared Morpho Midnight credit and
             manage active desks.
           </p>
@@ -193,12 +193,12 @@ export function MakerDashboardPage() {
                     <Dialog.Title className="text-[18px] font-medium tracking-tight text-ink">
                       Import existing desk
                     </Dialog.Title>
-                    <Dialog.Description className="mt-1 text-[13px] text-muted">
+                    <Dialog.Description className="mt-1 text-[13px] text-ink-muted">
                       Enter any MoongladeDeskHook address deployed on Base.
                     </Dialog.Description>
                   </div>
                   <Dialog.Close asChild>
-                    <button type="button" aria-label="Close modal" className="p-1 text-muted hover:text-ink">
+                    <button type="button" aria-label="Close modal" className="p-1 text-ink-muted hover:text-ink">
                       <X className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </Dialog.Close>
@@ -208,7 +208,7 @@ export function MakerDashboardPage() {
                   <div>
                     <label
                       htmlFor="import-desk-address"
-                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted"
+                      className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
                     >
                       Desk hook address
                     </label>
@@ -250,7 +250,7 @@ export function MakerDashboardPage() {
 
       <div className="mt-8 grid grid-cols-1 border border-hairline bg-surface sm:grid-cols-3">
         <div className="border-b border-hairline p-6 sm:border-b-0 sm:border-r">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted">
+          <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">
             {isConnected ? 'Your tracked desks' : 'Tracked desks'}
           </p>
           <p className="mt-2 text-[28px] font-medium tracking-tight text-ink tabular-nums">
@@ -262,13 +262,13 @@ export function MakerDashboardPage() {
           </p>
         </div>
         <div className="border-b border-hairline p-6 sm:border-b-0 sm:border-r">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Shared debt</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Shared debt</p>
           <p className="mt-2 text-[28px] font-medium tracking-tight text-ink tabular-nums">
             {discovery.isLoading ? '—' : debtSummary}
           </p>
         </div>
         <div className="p-6">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Posted collateral</p>
+          <p className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Posted collateral</p>
           <p className="mt-2 text-[28px] font-medium tracking-tight text-ink tabular-nums">
             {discovery.isLoading ? '—' : collateralSummary}
           </p>
@@ -277,7 +277,7 @@ export function MakerDashboardPage() {
 
       {drafts.length > 0 && (
         <section className="mt-8 border border-hairline bg-surface p-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
             Resumable drafts
           </p>
           <div className="mt-3 divide-y divide-hairline">
@@ -289,7 +289,7 @@ export function MakerDashboardPage() {
                 <div className="text-[13px] text-ink">
                   Market {shortAddress(draft.marketId)}{' '}
                   {draft.hookAddress && (
-                    <span className="font-mono text-[12px] text-muted">
+                    <span className="font-mono text-[12px] text-ink-muted">
                       · Hook {shortAddress(draft.hookAddress)}
                     </span>
                   )}
@@ -308,7 +308,7 @@ export function MakerDashboardPage() {
                       deleteWizardDraft(draft.id)
                       setDraftVersion((v) => v + 1)
                     }}
-                    className="p-1 text-muted hover:text-ink"
+                    className="p-1 text-ink-muted hover:text-ink"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
                   </button>
@@ -330,7 +330,7 @@ export function MakerDashboardPage() {
           <div className="h-36 border border-hairline bg-surface opacity-60" />
         ) : desks.length === 0 ? (
           <div className="border border-hairline bg-surface p-7">
-            <p className="text-[14px] text-muted">No desks tracked yet.</p>
+            <p className="text-[14px] text-ink-muted">No desks tracked yet.</p>
           </div>
         ) : (
           <div className="space-y-4">

@@ -5,6 +5,7 @@ import { injectedWallet, metaMaskWallet, rabbyWallet, walletConnectWallet } from
 import { MotionConfig } from 'motion/react'
 import { WagmiProvider, createConfig, http } from 'wagmi'
 import { base } from 'wagmi/chains'
+import { EnvironmentProvider } from './theme/EnvironmentProvider'
 import { ThemeProvider, useTheme } from './theme/ThemeProvider'
 
 const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID?.trim() || ''
@@ -69,7 +70,9 @@ export function Providers({ children }: { children: ReactNode }) {
       <MotionConfig reducedMotion="user">
         <WagmiProvider config={walletConfig}>
           <QueryClientProvider client={queryClient}>
-            <RainbowBridge>{children}</RainbowBridge>
+            <EnvironmentProvider>
+              <RainbowBridge>{children}</RainbowBridge>
+            </EnvironmentProvider>
           </QueryClientProvider>
         </WagmiProvider>
       </MotionConfig>

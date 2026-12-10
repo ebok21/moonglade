@@ -12,6 +12,7 @@ import {
 import { publicClient } from '../../lib/client'
 import { CHAIN, CONTRACTS, MATURITY_BUFFER_SECONDS, WAD, ZERO_BYTES32 } from '../../lib/contracts'
 import { decodeYieldSpaceParams } from '../../lib/curve'
+import { getRuntimeEnvironment } from '../../lib/environment'
 import {
   getKnownDeskAddresses,
   registerKnownDeskAddress,
@@ -29,7 +30,8 @@ import type {
 const tokenMetaCache = new Map<string, Promise<TokenMeta>>()
 
 export async function readTokenMeta(address: Address): Promise<TokenMeta> {
-  const cacheKey = address.toLowerCase()
+  const scopeKey = getRuntimeEnvironment().scopeKey
+  const cacheKey = `${scopeKey}:${address.toLowerCase()}`
   const existing = tokenMetaCache.get(cacheKey)
   if (existing) return existing
 

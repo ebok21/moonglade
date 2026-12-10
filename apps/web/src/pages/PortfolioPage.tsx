@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isAddress, isAddressEqual, type Address } from 'viem'
-import { useAccount } from 'wagmi'
+import { useActiveWallet } from '../hooks/useActiveWallet'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { WalletSlot } from '../components/shared/WalletSlot'
 import { Modal } from '../components/ui/Modal'
@@ -22,7 +22,7 @@ import {
 import { queryKeys } from '../lib/queryKeys'
 
 export function PortfolioPage() {
-  const { address, isConnected } = useAccount()
+  const { address, isConnected } = useActiveWallet()
   const queryClient = useQueryClient()
   const [trackOpen, setTrackOpen] = useState(false)
   const [trackAddress, setTrackAddress] = useState('')

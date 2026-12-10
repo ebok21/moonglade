@@ -1,11 +1,21 @@
 import { isAddress, type Address, type Hex } from 'viem'
-import { CONTRACTS, DEFAULT_DESK_HOOK, KNOWN_MARKETS } from '../../lib/contracts'
+import { CONTRACTS } from '../../lib/contracts'
+import {
+  getActiveDefaultDeskHook,
+  getActiveKnownMarkets,
+  getDemoManifest,
+  getRuntimeEnvironment,
+} from '../../lib/environment'
 import type { MakerWizardDraft } from './types'
 
-const KNOWN_DESKS_KEY = 'moonglade-known-desks:v1'
-const KNOWN_NOTES_KEY = 'moonglade-known-notes:v1'
-const KNOWN_MARKETS_KEY = 'moonglade-known-markets:v1'
-const WIZARD_DRAFTS_KEY = 'moonglade-maker-drafts:v1'
+const KNOWN_DESKS_PREFIX = 'moonglade-known-desks:v1'
+const KNOWN_NOTES_PREFIX = 'moonglade-known-notes:v1'
+const KNOWN_MARKETS_PREFIX = 'moonglade-known-markets:v1'
+const WIZARD_DRAFTS_PREFIX = 'moonglade-maker-drafts:v1'
+
+function scopedKey(prefix: string): string {
+  return `${prefix}:${getRuntimeEnvironment().scopeKey}`
+}
 
 function readAddressList(key: string, seeds: readonly Address[]): Address[] {
   const seen = new Map<string, Address>()
@@ -44,30 +54,45 @@ function saveAddress(key: string, seeds: readonly Address[], address: Address): 
   return list
 }
 
+function deskSeeds(): Address[] {
+  const manifest = getRuntimeEnvironment().mode === 'demo' ? getDemoManifest() : null
+  return manifest?.deskA?.hook ? [manifest.deskA.hook] : [getActiveDefaultDeskHook()]
+}
+
+function noteSeeds(): Address[] {
+  const manifest = getRuntimeEnvironment().mode === 'demo' ? getDemoManifest() : null
+  if (manifest) {
+    return [manifest.deskA.note, manifest.noteB.note].filter((addr): addr is Address =>
+      Boolean(addr && isAddress(addr)),
+    )
+  }
+  return [CONTRACTS.note]
+}
+
 export function getKnownDeskAddresses(): Address[] {
-  return readAddressList(KNOWN_DESKS_KEY, [DEFAULT_DESK_HOOK])
+  return readAddressList(scopedKey(KNOWN_DESKS_PREFIX), deskSeeds())
 }
 
 export function registerKnownDeskAddress(hookAddress: Address): Address[] {
-  return saveAddress(KNOWN_DESKS_KEY, [DEFAULT_DESK_HOOK], hookAddress)
+  return saveAddress(scopedKey(KNOWN_DESKS_PREFIX), deskSeeds(), hookAddress)
 }
 
 export function getKnownNoteAddresses(): Address[] {
-  return readAddressList(KNOWN_NOTES_KEY, [CONTRACTS.note])
+  return readAddressList(scopedKey(KNOWN_NOTES_PREFIX), noteSeeds())
 }
 
 export function registerKnownNoteAddress(noteAddress: Address): Address[] {
-  return saveAddress(KNOWN_NOTES_KEY, [CONTRACTS.note], noteAddress)
+  return saveAddress(scopedKey(KNOWN_NOTES_PREFIX), noteSeeds(), noteAddress)
 }
 
 export function getKnownMarketIds(): Hex[] {
   const seen = new Map<string, Hex>()
-  for (const item of KNOWN_MARKETS) {
+  for (const item of getActiveKnownMarkets()) {
     seen.set(item.marketId.toLowerCase(), item.marketId)
   }
   if (typeof window !== 'undefined') {
     try {
-      const raw = window.localStorage.getItem(KNOWN_MARKETS_KEY)
+      const raw = window.localStorage.getItem(scopedKey(KNOWN_MARKETS_PREFIX))
       if (raw) {
         const parsed = JSON.parse(raw)
         if (Array.isArray(parsed)) {
@@ -89,7 +114,7 @@ export function registerKnownMarketId(marketId: Hex): Hex[] {
   const list = Array.from(new Set([...getKnownMarketIds(), marketId]))
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(KNOWN_MARKETS_KEY, JSON.stringify(list))
+      window.localStorage.setItem(scopedKey(KNOWN_MARKETS_PREFIX), JSON.stringify(list))
     } catch {
       // Ignore storage errors.
     }
@@ -100,7 +125,7 @@ export function registerKnownMarketId(marketId: Hex): Hex[] {
 export function getWizardDrafts(): MakerWizardDraft[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw = window.localStorage.getItem(WIZARD_DRAFTS_KEY)
+    const raw = window.localStorage.getItem(scopedKey(WIZARD_DRAFTS_PREFIX))
     if (!raw) return []
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as MakerWizardDraft[]) : []
@@ -114,7 +139,7 @@ export function saveWizardDraft(draft: MakerWizardDraft): void {
   try {
     const existing = getWizardDrafts().filter((item) => item.id !== draft.id)
     const next = [{ ...draft, updatedAt: Date.now() }, ...existing].slice(0, 12)
-    window.localStorage.setItem(WIZARD_DRAFTS_KEY, JSON.stringify(next))
+    window.localStorage.setItem(scopedKey(WIZARD_DRAFTS_PREFIX), JSON.stringify(next))
   } catch {
     // Ignore storage errors.
   }
@@ -124,7 +149,7 @@ export function deleteWizardDraft(draftId: string): void {
   if (typeof window === 'undefined') return
   try {
     const next = getWizardDrafts().filter((item) => item.id !== draftId)
-    window.localStorage.setItem(WIZARD_DRAFTS_KEY, JSON.stringify(next))
+    window.localStorage.setItem(scopedKey(WIZARD_DRAFTS_PREFIX), JSON.stringify(next))
   } catch {
     // Ignore storage errors.
   }

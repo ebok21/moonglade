@@ -1,11 +1,16 @@
 import type { Address } from 'viem'
 import { CHAIN, type TradeMode } from './contracts'
+import { getRuntimeEnvironment } from './environment'
+
+function envScope() {
+  return getRuntimeEnvironment().scopeKey
+}
 
 export const queryKeys = {
   desks: {
-    all: () => ['desks', CHAIN.id] as const,
+    all: () => [envScope(), 'desks', CHAIN.id] as const,
     detail: (hookAddress: Address, account?: Address) =>
-      ['desks', CHAIN.id, 'detail', hookAddress.toLowerCase(), account?.toLowerCase() ?? 'anon'] as const,
+      [envScope(), 'desks', CHAIN.id, 'detail', hookAddress.toLowerCase(), account?.toLowerCase() ?? 'anon'] as const,
     quote: (
       hookAddress: Address,
       strategyHash: string | undefined,
@@ -16,6 +21,7 @@ export const queryKeys = {
       blockNumber: bigint | undefined,
     ) =>
       [
+        envScope(),
         'desks',
         CHAIN.id,
         'quote',
@@ -29,14 +35,14 @@ export const queryKeys = {
       ] as const,
   },
   portfolio: {
-    all: () => ['portfolio', CHAIN.id] as const,
+    all: () => [envScope(), 'portfolio', CHAIN.id] as const,
     positions: (account?: Address) =>
-      ['portfolio', CHAIN.id, 'positions', account?.toLowerCase() ?? 'anon'] as const,
+      [envScope(), 'portfolio', CHAIN.id, 'positions', account?.toLowerCase() ?? 'anon'] as const,
   },
   notes: {
-    all: () => ['notes', CHAIN.id] as const,
+    all: () => [envScope(), 'notes', CHAIN.id] as const,
     redemption: (noteAddress: Address, account?: Address) =>
-      ['notes', CHAIN.id, 'redemption', noteAddress.toLowerCase(), account?.toLowerCase() ?? 'anon'] as const,
+      [envScope(), 'notes', CHAIN.id, 'redemption', noteAddress.toLowerCase(), account?.toLowerCase() ?? 'anon'] as const,
     sim: (
       noteAddress: Address,
       account: Address | undefined,
@@ -45,6 +51,7 @@ export const queryKeys = {
       blockNumber: bigint | undefined,
     ) =>
       [
+        envScope(),
         'notes',
         CHAIN.id,
         'sim',
@@ -57,9 +64,9 @@ export const queryKeys = {
   },
   wizard: {
     market: (marketId: string | undefined) =>
-      ['wizard', CHAIN.id, 'market', marketId?.toLowerCase() ?? 'none'] as const,
+      [envScope(), 'wizard', CHAIN.id, 'market', marketId?.toLowerCase() ?? 'none'] as const,
     hook: (hookAddress: Address | undefined, account?: Address) =>
-      ['wizard', CHAIN.id, 'hook', hookAddress?.toLowerCase() ?? 'none', account?.toLowerCase() ?? 'anon'] as const,
+      [envScope(), 'wizard', CHAIN.id, 'hook', hookAddress?.toLowerCase() ?? 'none', account?.toLowerCase() ?? 'anon'] as const,
     preview: (
       noteAddress: Address | undefined,
       curveData: string | undefined,
@@ -69,6 +76,7 @@ export const queryKeys = {
       timestamp: bigint | undefined,
     ) =>
       [
+        envScope(),
         'wizard',
         CHAIN.id,
         'preview',

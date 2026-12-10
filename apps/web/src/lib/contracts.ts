@@ -1,5 +1,6 @@
 import type { Address, Hex } from 'viem'
 import { base } from 'viem/chains'
+import { getActiveExplorerBaseUrl } from './environment'
 
 export const CHAIN = base
 
@@ -45,9 +46,9 @@ export type TradeMode = 'lend' | 'borrow' | 'sell'
 export type DeskTab = TradeMode | 'redeem'
 
 export function explorerAddressUrl(address: string): string {
-  return `https://basescan.org/address/${address}`
+  return `${getActiveExplorerBaseUrl()}/address/${address}`
 }
 
 export function explorerTxUrl(hash: string): string {
-  return `https://basescan.org/tx/${hash}`
+  return `${getActiveExplorerBaseUrl()}/tx/${hash}`
 }

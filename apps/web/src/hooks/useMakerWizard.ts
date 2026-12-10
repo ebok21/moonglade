@@ -10,7 +10,8 @@ import {
   type Address,
   type Hex,
 } from 'viem'
-import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
+import { useActiveWallet } from './useActiveWallet'
+import { getActiveKnownMarkets } from '../lib/environment'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import {
   aquaAbi,
@@ -50,9 +51,7 @@ const FACTORY_EVENTS = parseAbi([
 ])
 
 export function useMakerWizard(initialDraftId?: string) {
-  const { address, chainId, isConnected } = useAccount()
-  const { data: wallet } = useWalletClient()
-  const { switchChainAsync } = useSwitchChain()
+  const { address, chainId, isConnected, wallet, switchChainAsync } = useActiveWallet()
   const queryClient = useQueryClient()
 
   const initialDraft = useMemo(() => {
@@ -65,7 +64,9 @@ export function useMakerWizard(initialDraftId?: string) {
     () => initialDraft?.id ?? `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
   )
   const [step, setStep] = useState<number>(initialDraft?.hookAddress ? 5 : 1)
-  const [marketId, setMarketId] = useState<string>(initialDraft?.marketId ?? MARKET_ID)
+  const [marketId, setMarketId] = useState<string>(
+    initialDraft?.marketId ?? getActiveKnownMarkets()[0]?.marketId ?? MARKET_ID,
+  )
   const [noteAddress, setNoteAddress] = useState<Address | undefined>(initialDraft?.noteAddress)
   const [hookAddress, setHookAddress] = useState<Address | undefined>(initialDraft?.hookAddress)
 

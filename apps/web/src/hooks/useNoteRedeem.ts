@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { decodeEventLog, isAddress, isAddressEqual, parseAbi, type Address, type Hex } from 'viem'
-import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
+import { useActiveWallet } from './useActiveWallet'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import { noteAbi } from '../lib/abis'
 import { publicClient } from '../lib/client'
@@ -27,9 +27,7 @@ export function useNoteRedeem({
   receiverInput: string
   allowDustBurn?: boolean
 }) {
-  const { address, chainId, isConnected } = useAccount()
-  const { data: wallet } = useWalletClient()
-  const { switchChainAsync } = useSwitchChain()
+  const { address, chainId, isConnected, wallet, switchChainAsync } = useActiveWallet()
   const queryClient = useQueryClient()
 
   const [busy, setBusy] = useState(false)

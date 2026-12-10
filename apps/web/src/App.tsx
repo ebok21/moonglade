@@ -5,7 +5,7 @@ import { ErrorBoundary } from './ErrorBoundary'
 import { AppShell } from './components/layout/AppShell'
 import { PanelSkeleton, Skeleton } from './components/ui/Skeleton'
 import { LandingScrollProvider } from './hooks/useSectionScroll'
-import { DEFAULT_DESK_HOOK } from './lib/contracts'
+import { getActiveDefaultDeskHook } from './lib/environment'
 import LandingPage from './pages/LandingPage'
 
 const MarketsPage = lazy(() => import('./pages/MarketsPage'))
@@ -19,7 +19,7 @@ const DocsPage = lazy(() => import('./docs/DocsPage'))
 function SwapRedirect() {
   const [params] = useSearchParams()
   const qs = params.toString()
-  return <Navigate to={`/desks/${DEFAULT_DESK_HOOK}${qs ? `?${qs}` : ''}`} replace />
+  return <Navigate to={`/desks/${getActiveDefaultDeskHook()}${qs ? `?${qs}` : ''}`} replace />
 }
 
 function RouteFallback() {

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isAddress, isAddressEqual, type Address } from 'viem'
-import { useAccount } from 'wagmi'
+import { useActiveWallet } from '../hooks/useActiveWallet'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { ConfirmActionDialog } from '../components/ui/ConfirmActionDialog'
 import { Modal } from '../components/ui/Modal'
@@ -92,7 +92,7 @@ function DeskRow({ desk, owned }: { desk: DeskSnapshot; owned: boolean }) {
 }
 
 export function MakerDashboardPage() {
-  const { address, isConnected } = useAccount()
+  const { address, isConnected } = useActiveWallet()
   const queryClient = useQueryClient()
   const [importOpen, setImportOpen] = useState(false)
   const [importAddress, setImportAddress] = useState('')

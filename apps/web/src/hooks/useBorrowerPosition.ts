@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { zeroAddress, type Hex } from 'viem'
-import { useAccount, useWalletClient } from 'wagmi'
+import { useActiveWallet } from './useActiveWallet'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import { erc20Abi, midnightAbi } from '../lib/abis'
 import { CONTRACTS } from '../lib/contracts'
@@ -12,8 +12,7 @@ import { queryKeys } from '../lib/queryKeys'
 import { sendContractTx } from '../lib/tx'
 
 export function useBorrowerPosition(state: NotePositionState | undefined) {
-  const { address } = useAccount()
-  const { data: wallet } = useWalletClient()
+  const { address, wallet } = useActiveWallet()
   const queryClient = useQueryClient()
 
   const [busy, setBusy] = useState(false)

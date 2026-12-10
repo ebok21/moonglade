@@ -19,14 +19,12 @@ export interface ContractWriteSpec {
 }
 
 export async function assertConnectedWallet(wallet: WalletClient, expectedAccount: Address) {
-  const [connectedChain, accounts] = await Promise.all([
-    wallet.getChainId(),
-    wallet.getAddresses(),
-  ])
+  const connectedChain = await wallet.getChainId()
+  const resolvedAddress = wallet.account?.address ?? (await wallet.getAddresses())[0]
   if (
     connectedChain !== CHAIN.id ||
-    !accounts[0] ||
-    !isAddressEqual(accounts[0], expectedAccount)
+    !resolvedAddress ||
+    !isAddressEqual(resolvedAddress, expectedAccount)
   ) {
     throw new Error('Wallet account or network changed. Reconnect on Base before continuing.')
   }

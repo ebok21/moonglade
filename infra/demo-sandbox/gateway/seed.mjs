@@ -648,7 +648,7 @@ async function main() {
   let noteAAddress = CONTRACTS.note
   let marketA = canonicalMarket
 
-  if (BigInt(canonicalMarket.maturity) <= postWarpBlock.timestamp + 14n * 86400n) {
+  if (BigInt(canonicalMarket.maturity) <= postWarpBlock.timestamp + 60n * 86400n) {
     const maturityA = postWarpBlock.timestamp + 180n * 86400n
     marketA = {
       chainId: BigInt(CHAIN_ID),
@@ -752,8 +752,8 @@ async function main() {
     args: [hookAAddress, 40n * WAD],
   })
 
-  // Configure YieldSpace curve & risk limits
-  const curveData = encodeYieldSpaceParams(WAD / 10n, (5n * WAD) / 1000n, 30)
+  // Configure YieldSpace curve & risk limits (~7.8% APR over 180d with 10 bps swap fee so Lend/Borrow/Sell all quote cleanly)
+  const curveData = encodeYieldSpaceParams((8n * WAD) / 10n, (5n * WAD) / 1000n, 10)
   await sendAndConfirm(treasuryWallet, {
     address: hookAAddress,
     abi: hookAbi,

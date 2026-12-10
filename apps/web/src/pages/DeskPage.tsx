@@ -28,7 +28,7 @@ export function DeskPage() {
   const hookAddress = (hookParam ?? DEFAULT_DESK_HOOK) as Address
 
   const tab = parseInitialTab(searchParams.get('tab'))
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(() => searchParams.get('amount') ?? '')
   const [collateralAmount, setCollateralAmount] = useState('')
   const [slippageBps, setSlippageBps] = useState(DEFAULT_SLIPPAGE_BPS)
 
@@ -41,6 +41,7 @@ export function DeskPage() {
     setCollateralAmount('')
     const updated = new URLSearchParams(searchParams)
     updated.set('tab', next)
+    updated.delete('amount')
     setSearchParams(updated, { replace: true })
   }
 

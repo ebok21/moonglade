@@ -1,5 +1,5 @@
 import { Check, ExternalLink, LoaderCircle } from 'lucide-react'
-import { explorerTxUrl } from '../../lib/contracts'
+import { LOCAL_FORK, explorerTxUrl } from '../../lib/contracts'
 import type { TxStepItem } from '../../lib/tx'
 
 export function TxStepper({
@@ -57,7 +57,7 @@ export function TxStepper({
                 )}
               </div>
             </div>
-            {step.txHash && (
+            {step.txHash && (LOCAL_FORK ? <code title={step.txHash}>{step.txHash.slice(0,10)}</code> :
               <a
                 href={explorerTxUrl(step.txHash)}
                 target="_blank"

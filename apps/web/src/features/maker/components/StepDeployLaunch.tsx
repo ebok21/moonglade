@@ -71,11 +71,20 @@ export function StepDeployLaunch({
         <div className="space-y-4">
           <button
             type="button"
-            disabled={wizard.busy || !wizard.resolvedNote}
+            disabled={
+              wizard.busy ||
+              wizard.pendingDeployment ||
+              !wizard.resolvedNote ||
+              !wizard.marketInfo?.eligible
+            }
             onClick={() => setConfirmDeployOpen(true)}
             className="swiss-btn-primary h-11 w-full text-[14px] disabled:opacity-45"
           >
-            {wizard.busy ? 'Deploying hook…' : '1. Deploy desk hook contract'}
+            {wizard.pendingDeployment
+              ? 'Recovering deployment receipt…'
+              : wizard.busy
+                ? 'Deploying hook…'
+                : '1. Deploy desk hook contract'}
           </button>
 
           <div>

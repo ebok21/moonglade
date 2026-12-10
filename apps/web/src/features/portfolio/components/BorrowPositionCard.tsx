@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatUnits } from 'viem'
 import { StatusBadge } from '../../../components/shared/StatusBadge'
 import { TxReceiptModal } from '../../../components/shared/TxReceiptModal'
 import { ConfirmActionDialog } from '../../../components/ui/ConfirmActionDialog'
@@ -64,13 +65,7 @@ export function BorrowPositionCard({ state }: { state: NotePositionState }) {
               <button
                 type="button"
                 onClick={() =>
-                  setRepayAmount(
-                    formatTokenAmount(
-                      state.user.debt,
-                      state.loanToken.decimals,
-                      Math.min(state.loanToken.decimals, 6),
-                    ).replace(/,/g, ''),
-                  )
+                  setRepayAmount(formatUnits(state.user.debt, state.loanToken.decimals))
                 }
                 className="text-accent hover:underline"
               >
@@ -124,13 +119,7 @@ export function BorrowPositionCard({ state }: { state: NotePositionState }) {
                   <button
                     type="button"
                     onClick={() =>
-                      setWithdrawAmount(
-                        formatTokenAmount(
-                          postedAmount,
-                          activeCollateral.token.decimals,
-                          Math.min(activeCollateral.token.decimals, 6),
-                        ).replace(/,/g, ''),
-                      )
+                      setWithdrawAmount(formatUnits(postedAmount, activeCollateral.token.decimals))
                     }
                     className="text-accent hover:underline"
                   >

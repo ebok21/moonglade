@@ -4,7 +4,8 @@ import { RainbowKitProvider, connectorsForWallets, darkTheme, lightTheme } from 
 import { injectedWallet, metaMaskWallet, rabbyWallet, walletConnectWallet } from '@rainbow-me/rainbowkit/wallets'
 import { MotionConfig } from 'motion/react'
 import { WagmiProvider, createConfig, http } from 'wagmi'
-import { base } from 'wagmi/chains'
+import { mock } from 'wagmi/connectors'
+import { CHAIN, LOCAL_FORK, RPC_URL } from './lib/contracts'
 import { EnvironmentProvider } from './theme/EnvironmentProvider'
 import { ThemeProvider, useTheme } from './theme/ThemeProvider'
 
@@ -22,11 +23,11 @@ const connectors = connectorsForWallets(
 )
 
 export const walletConfig = createConfig({
-  chains: [base],
-  connectors,
+  chains: [CHAIN],
+  connectors: LOCAL_FORK ? [mock({accounts:['0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266']}), ...connectors] : connectors,
   multiInjectedProviderDiscovery: true,
   transports: {
-    [base.id]: http(import.meta.env.VITE_BASE_RPC_URL || 'https://base-rpc.publicnode.com'),
+    [CHAIN.id]: http(RPC_URL),
   },
 })
 
@@ -56,7 +57,7 @@ function RainbowBridge({ children }: { children: ReactNode }) {
     <RainbowKitProvider
       theme={theme === 'dark' ? rainbowDark : rainbowLight}
       modalSize="compact"
-      initialChain={base}
+      initialChain={CHAIN}
       appInfo={{ appName: 'Moonglade' }}
     >
       {children}

@@ -10,7 +10,8 @@ import { Modal } from '../components/ui/Modal'
 import { KpiStripSkeleton, PanelSkeleton } from '../components/ui/Skeleton'
 import { BorrowPositionCard } from '../features/portfolio/components/BorrowPositionCard'
 import { RedeemNoteModal } from '../features/portfolio/components/RedeemNoteModal'
-import { formatDateUtc, formatTokenAmount } from '../lib/curve'
+import { CHAIN } from '../lib/contracts'
+import { formatDateUtc, formatTokenAmount, formatTokenTotals } from '../lib/curve'
 import {
   discoverAllDesks,
   getKnownNoteAddresses,
@@ -21,6 +22,7 @@ import {
 } from '../lib/desks'
 import { queryKeys } from '../lib/queryKeys'
 import { useEnvironment } from '../theme/EnvironmentProvider'
+
 
 export function PortfolioPage() {
   const { address, isConnected } = useActiveWallet()
@@ -70,25 +72,8 @@ export function PortfolioPage() {
     })
   }, [notes])
 
-  const totalNotesDisplay = useMemo(() => {
-    if (!isConnected) return '—'
-    if (activeLending.length === 0) return '0.00'
-    const first = activeLending[0]
-    const sum = activeLending.reduce((acc, item) => acc + item.user.noteBalance, 0n)
-    return `${formatTokenAmount(sum, first.noteToken.decimals, 2)} ${
-      activeLending.length === 1 ? first.noteToken.symbol : 'notes'
-    }`
-  }, [activeLending, isConnected])
-
-  const totalDebtDisplay = useMemo(() => {
-    if (!isConnected) return '—'
-    if (activeBorrowing.length === 0) return '0.00'
-    const first = activeBorrowing[0]
-    const sum = activeBorrowing.reduce((acc, item) => acc + item.user.debt, 0n)
-    return `${formatTokenAmount(sum, first.loanToken.decimals, 2)} ${
-      activeBorrowing.length === 1 ? first.loanToken.symbol : ''
-    }`.trim()
-  }, [activeBorrowing, isConnected])
+  const totalNotesDisplay = isConnected ? formatTokenTotals(activeLending.map(n => ({token: n.noteToken, amount: n.user.noteBalance}))) : '—'
+  const totalDebtDisplay = isConnected ? formatTokenTotals(activeBorrowing.map(n => ({token: n.loanToken, amount: n.user.debt}))) : '—'
 
   function findDeskForNote(noteAddress: Address): DeskSnapshot | undefined {
     return desks.find((d) => isAddressEqual(d.noteAddress, noteAddress))
@@ -220,7 +205,7 @@ export function PortfolioPage() {
             <p className="text-[15px] font-medium text-ink">Connect wallet to view balances</p>
             <p className="mt-1 text-[13px] text-ink-muted">
               Balances, redeemable notes, and Midnight debt load directly from{' '}
-              {isDemo ? 'the Base fork sandbox' : 'Base mainnet'}.
+              {isDemo ? 'the Base fork sandbox' : CHAIN.name}.
             </p>
           </div>
           <WalletSlot primary />

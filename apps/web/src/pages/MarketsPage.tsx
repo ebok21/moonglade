@@ -1,12 +1,14 @@
+import { ComparisonQuote } from '../components/shared/ComparisonQuote'
+import { TokenIcon } from '../components/shared/TokenIcon'
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { isAddress, type Address } from 'viem'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { Modal } from '../components/ui/Modal'
 import { DeskCardSkeleton } from '../components/ui/Skeleton'
-import { WAD } from '../lib/contracts'
+import { CHAIN, WAD } from '../lib/contracts'
 import { formatDateUtc, formatTokenAmount, shortAddress } from '../lib/curve'
 import { discoverAllDesks, registerKnownDeskAddress, type DeskSnapshot } from '../lib/desks'
 import { queryKeys } from '../lib/queryKeys'
@@ -43,10 +45,27 @@ export function MarketsPage() {
     retry: 1,
   })
 
+  const [params, setParams] = useSearchParams()
+  const intent = params.get('mode')
+  const mode = intent === 'borrow' || intent === 'sell' ? intent : 'lend'
+  const [amount, setAmount] = useState('0.1')
+  const [asset, setAsset] = useState('')
+  const [market, setMarket] = useState('')
   const allDesks = discovery.data?.desks ?? []
   const failedDesks = discovery.data?.failed ?? []
 
+  const assets = [...new Map(allDesks.map((d) => [d.loanToken.address, d.loanToken])).values()]
+  const selectedAsset = assets.some((t) => t.address === asset) ? asset : assets[0]?.address
+  const markets = [
+    ...new Map(
+      allDesks.filter((d) => d.loanToken.address === selectedAsset).map((d) => [d.marketId, d]),
+    ).values(),
+  ]
+  const selectedMarket = markets.some((d) => d.marketId === market)
+    ? market
+    : markets[0]?.marketId
   const visibleDesks = allDesks.filter((desk) => {
+    if (selectedMarket && desk.marketId !== selectedMarket) return false
     if (filter === 'open') return desk.desk.open
     if (filter === 'inactive') return !desk.desk.open
     return true
@@ -71,10 +90,10 @@ export function MarketsPage() {
       <header className="flex flex-col gap-6 border-b border-hairline pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-            Fixed-term markets · {isDemo ? 'Base Fork (Demo)' : 'Base'}
+            Fixed-term markets · {isDemo ? 'Base Fork (Demo)' : CHAIN.name}
           </p>
           <h1 className="mt-2 text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
-            Choose a desk.
+            Compare desks.
           </h1>
           <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.55] text-ink-muted">
             Fixed-rate lending and borrowing settled on Morpho Midnight. Pick a live desk to trade
@@ -144,6 +163,72 @@ export function MarketsPage() {
         </div>
       </header>
 
+      {allDesks.length > 0 && (
+        <div className="grid gap-4 border-b border-hairline py-5 sm:grid-cols-4">
+          <label className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            Loan asset
+            <select
+              className="mt-1.5 block h-10 w-full border border-hairline bg-surface px-3 font-sans text-[13px] normal-case tracking-normal text-ink outline-none focus:border-ink"
+              value={selectedAsset || ''}
+              onChange={(e) => {
+                setAsset(e.target.value)
+                setMarket('')
+              }}
+            >
+              {assets.map((t) => (
+                <option key={t.address} value={t.address}>
+                  {t.symbol} · {shortAddress(t.address)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            Maturity / market
+            <select
+              className="mt-1.5 block h-10 w-full border border-hairline bg-surface px-3 font-sans text-[13px] normal-case tracking-normal text-ink outline-none focus:border-ink"
+              value={selectedMarket || ''}
+              onChange={(e) => setMarket(e.target.value)}
+            >
+              {markets.map((d) => (
+                <option key={d.marketId} value={d.marketId}>
+                  {formatDateUtc(d.desk.maturity)} · {shortAddress(d.marketId)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            Action
+            <select
+              className="mt-1.5 block h-10 w-full border border-hairline bg-surface px-3 font-sans text-[13px] normal-case tracking-normal text-ink outline-none focus:border-ink"
+              value={mode}
+              onChange={(e) => setParams({ mode: e.target.value })}
+            >
+              <option value="lend">Lend</option>
+              <option value="borrow">Borrow</option>
+              <option value="sell">Sell notes</option>
+            </select>
+          </label>
+          <label className="block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            Amount (
+            {mode === 'sell'
+              ? (markets.find((d) => d.marketId === selectedMarket)?.noteToken.symbol ?? 'mgNOTE')
+              : (assets.find((t) => t.address === selectedAsset)?.symbol ?? 'Token')}
+            )
+            <input
+              className="mt-1.5 block h-10 w-full border border-hairline bg-surface px-3 font-sans text-[13px] normal-case tracking-normal text-ink outline-none focus:border-ink tabular-nums"
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </label>
+        </div>
+      )}
+      {discovery.data && (
+        <p className="mt-3 text-xs text-ink-muted" role="status">
+          {discovery.data.history.warning ||
+            `Indexed blocks ${discovery.data.history.low.toLocaleString()}–${discovery.data.history.high.toLocaleString()} · chain head ${discovery.data.history.tip.toLocaleString()}`}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline py-4">
         <div className="flex items-center gap-5 text-[13px]">
           {(
@@ -238,7 +323,7 @@ export function MarketsPage() {
                   <div>
                     <div className="flex items-center gap-2.5">
                       <h2 className="text-[20px] font-medium tracking-tight text-ink">
-                        {desk.loanToken.symbol} · {desk.collateralToken.symbol}
+                        <TokenIcon address={desk.loanToken.address}/> {desk.loanToken.symbol} · <TokenIcon address={desk.collateralToken.address}/> {desk.collateralToken.symbol}
                       </h2>
                       <DeskStatusBadge desk={desk} />
                     </div>
@@ -250,7 +335,7 @@ export function MarketsPage() {
 
                 <div className="mt-6 grid grid-cols-2 gap-y-5 gap-x-6 sm:grid-cols-4">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">Fixed rate</p>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-ink-muted">Marginal rate</p>
                     <p className="mt-1 text-[26px] font-medium leading-none tracking-tight text-ink tabular-nums">
                       {desk.desk.rate > 0 ? `${desk.desk.rate.toFixed(2)}%` : '—'}
                     </p>
@@ -292,8 +377,9 @@ export function MarketsPage() {
                   Live rate reflects current onchain swap curve and remaining desk budgets.
                 </p>
 
+                <ComparisonQuote desk={desk} mode={mode} amount={amount}/>
                 <Link
-                  to={`/desks/${desk.hookAddress}`}
+                  to={`/desks/${desk.hookAddress}?${new URLSearchParams({tab:mode,amount})}`}
                   className="swiss-btn-primary mt-5 flex h-11 w-full items-center justify-between px-4 text-[13px]"
                 >
                   <span>Select desk</span>

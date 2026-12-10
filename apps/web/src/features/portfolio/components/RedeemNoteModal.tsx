@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type Address } from 'viem'
+import { formatUnits, type Address } from 'viem'
 import { TxReceiptModal } from '../../../components/shared/TxReceiptModal'
 import { ConfirmActionDialog } from '../../../components/ui/ConfirmActionDialog'
 import { Modal } from '../../../components/ui/Modal'
@@ -59,13 +59,7 @@ export function RedeemNoteModal({
                 <button
                   type="button"
                   onClick={() =>
-                    setSharesInput(
-                      formatTokenAmount(
-                        state.user.noteBalance,
-                        state.noteToken.decimals,
-                        Math.min(state.noteToken.decimals, 6),
-                      ).replace(/,/g, ''),
-                    )
+                    setSharesInput(formatUnits(state.user.noteBalance, state.noteToken.decimals))
                   }
                   className="text-accent hover:underline tabular-nums"
                 >
@@ -121,6 +115,16 @@ export function RedeemNoteModal({
                 </dd>
               </div>
             </dl>
+
+            {redeem.partialShares && (
+              <button
+                className="text-[12px] font-medium text-accent hover:underline"
+                type="button"
+                onClick={() => setSharesInput(redeem.partialShares!)}
+              >
+                Use available liquidity ({redeem.partialShares} shares)
+              </button>
+            )}
 
             {redeem.isDustZero && (
               <label className="flex items-center gap-2 text-[12px] text-ink-muted">

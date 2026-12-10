@@ -534,6 +534,7 @@ export function useMakerDeskOps(hookAddress: Address) {
   return {
     snap,
     siblingDesks,
+    history: siblingQuery.data?.history,
     isLoading: deskQuery.isPending,
     queryError: deskQuery.error ? friendlyError(deskQuery.error) : null,
     isConnected,

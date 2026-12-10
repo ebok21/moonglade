@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { type Address } from 'viem'
+import { formatUnits, type Address } from 'viem'
+import { DeskActivity } from '../components/shared/DeskActivity'
 import { StatusBadge } from '../components/shared/StatusBadge'
 import { TxReceiptModal } from '../components/shared/TxReceiptModal'
 import { KpiStripSkeleton, PanelSkeleton } from '../components/ui/Skeleton'
@@ -48,20 +49,20 @@ export function MakerDeskManagePage() {
     setWithdrawColIndex(snap.selectedCollateralIndex)
     setForm({
       sensitivity: snap.yieldSpaceParams
-        ? formatTokenAmount(snap.yieldSpaceParams.sensitivity, 18, 4).replace(/,/g, '')
+        ? formatUnits(snap.yieldSpaceParams.sensitivity, 18)
         : '0.1',
       rateFloorPct: snap.yieldSpaceParams
         ? ((Number(snap.yieldSpaceParams.rateFloor) / Number(WAD)) * 100).toFixed(2)
         : '0.5',
       feeBps: String(snap.desk.feeBps),
-      virtualLoan: formatTokenAmount(snap.budgets.cashBudget, loanDec, Math.min(loanDec, 6)).replace(/,/g, ''),
-      virtualNote: formatTokenAmount(snap.budgets.noteBudget, noteDec, Math.min(noteDec, 6)).replace(/,/g, ''),
+      virtualLoan: formatUnits(snap.budgets.cashBudget, loanDec),
+      virtualNote: formatUnits(snap.budgets.noteBudget, noteDec),
       collateralIndex: snap.selectedCollateralIndex,
-      maxDebt: formatTokenAmount(snap.riskConfig.maxDebt, loanDec, Math.min(loanDec, 6)).replace(/,/g, ''),
-      maxCollateral: formatTokenAmount(snap.riskConfig.maxCollateral, collDec, Math.min(collDec, 6)).replace(/,/g, ''),
+      maxDebt: formatUnits(snap.riskConfig.maxDebt, loanDec),
+      maxCollateral: formatUnits(snap.riskConfig.maxCollateral, collDec),
       targetUtilizationPct: ((Number(snap.riskConfig.targetUtilization) / Number(WAD)) * 100).toFixed(0),
-      maxMintFront: formatTokenAmount(snap.riskConfig.maxMintFront, loanDec, Math.min(loanDec, 6)).replace(/,/g, ''),
-      maxBurnCost: formatTokenAmount(snap.riskConfig.maxBurnCost, loanDec, Math.min(loanDec, 6)).replace(/,/g, ''),
+      maxMintFront: formatUnits(snap.riskConfig.maxMintFront, loanDec),
+      maxBurnCost: formatUnits(snap.riskConfig.maxBurnCost, loanDec),
       autoBurn: snap.riskConfig.autoBurn,
     })
   }
@@ -204,6 +205,7 @@ export function MakerDeskManagePage() {
         </>
       )}
 
+      {snap && <DeskActivity desk={snap} history={ops.history}/>}
       <TxReceiptModal receipt={ops.receiptModal} onDismiss={ops.dismissReceipt} />
     </div>
   )

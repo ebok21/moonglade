@@ -1,3 +1,4 @@
+import { LOCAL_FORK } from '../../lib/contracts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -71,6 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-svh flex-col bg-canvas text-ink">
+      {LOCAL_FORK && <p className="bg-accent px-4 py-1 text-center text-xs text-white">Development · Local Base fork · Chain 31337</p>}
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex h-[68px] max-w-[var(--container-max)] items-center justify-between gap-4 px-[var(--page-gutter)] md:h-[76px]">
           <BrandWordmark />

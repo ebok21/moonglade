@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   decodeEventLog,
@@ -13,6 +13,7 @@ import {
 } from 'viem'
 import { useActiveWallet } from './useActiveWallet'
 import { getActiveKnownMarkets } from '../lib/environment'
+import { useEnvironment } from '../theme/EnvironmentProvider'
 import type { ReceiptPayload } from '../components/shared/TxReceiptModal'
 import {
   aquaAbi,
@@ -53,6 +54,7 @@ const FACTORY_EVENTS = parseAbi([
 
 export function useMakerWizard(initialDraftId?: string) {
   const { address, chainId, isConnected, wallet, switchChainAsync } = useActiveWallet()
+  const { mode: envMode } = useEnvironment()
   const queryClient = useQueryClient()
 
   const initialDraft = useMemo(() => {
@@ -69,7 +71,7 @@ export function useMakerWizard(initialDraftId?: string) {
     initialDraft?.marketId ?? getActiveKnownMarkets()[0]?.marketId ?? MARKET_ID,
   )
   const [noteAddress, setNoteAddress] = useState<Address | undefined>(initialDraft?.noteAddress)
-  const [hookAddress, setHookAddress] = useState<Address | undefined>(initialDraft?.hookAddress)
+  const [storedHookAddress, setHookAddress] = useState<Address | undefined>(initialDraft?.hookAddress)
 
   // Step 2: Curve & Virtual Budgets
   const [sensitivity, setSensitivity] = useState(initialDraft?.sensitivity ?? '0.5')
@@ -102,9 +104,33 @@ export function useMakerWizard(initialDraftId?: string) {
     ? (marketId.trim() as Hex)
     : undefined
 
+  const finished = useRef(false)
+  const deployTxHash = txHashes.deployHook
+  const recovery = useQuery({
+    queryKey: ['recover-deployment', envMode, CHAIN.id, deployTxHash],
+    enabled: Boolean(deployTxHash && !storedHookAddress && !busy),
+    queryFn: () => publicClient.waitForTransactionReceipt({ hash: deployTxHash! }),
+    retry: false,
+  })
+  const recoveredHook =
+    recovery.data?.status === 'success' && recovery.data.contractAddress
+      ? recovery.data.contractAddress
+      : undefined
+  const hookAddress = storedHookAddress ?? recoveredHook
+  const pendingDeployment = Boolean(
+    deployTxHash &&
+      !hookAddress &&
+      !(recovery.data && (recovery.data.status !== 'success' || !recovery.data.contractAddress)),
+  )
+  useEffect(() => {
+    if (recoveredHook) {
+      registerKnownDeskAddress(recoveredHook)
+    }
+  }, [recoveredHook])
+
   // Persist public-only draft fields cleanly (never secrets)
   useEffect(() => {
-    if (!validMarketId) return
+    if (!validMarketId || finished.current) return
     const draft: MakerWizardDraft = {
       id: draftId,
       marketId: validMarketId,
@@ -155,7 +181,7 @@ export function useMakerWizard(initialDraftId?: string) {
   })
 
   const marketInfo = marketQuery.data
-  const resolvedNote = noteAddress ?? marketInfo?.existingNote ?? undefined
+  const resolvedNote = marketInfo?.existingNote ?? undefined
 
   const loanDecimals = marketInfo?.loanToken.decimals ?? 6
   const selectedCollateral =
@@ -299,7 +325,7 @@ export function useMakerWizard(initialDraftId?: string) {
   })
 
   async function createCanonicalNote(): Promise<void> {
-    if (!wallet || !address || !marketInfo || busy) return
+    if (!wallet || !address || !marketInfo?.eligible || busy) return
     setBusy(true)
     setActiveOp('create-note')
     setError(null)
@@ -358,7 +384,7 @@ export function useMakerWizard(initialDraftId?: string) {
   }
 
   async function deployDeskHook(): Promise<void> {
-    if (!wallet || !address || !resolvedNote || busy) return
+    if (!wallet || !address || !resolvedNote || !marketInfo?.eligible || pendingDeployment || busy) return
     setBusy(true)
     setActiveOp('deploy-hook')
     setError(null)
@@ -521,6 +547,10 @@ export function useMakerWizard(initialDraftId?: string) {
       !parsedRisk.riskConfig ||
       busy
     ) {
+      return
+    }
+    if (snap.marketId !== validMarketId || !resolvedNote || !isAddressEqual(resolvedNote, snap.noteAddress)) {
+      setError('This hook belongs to another market. Review the draft before continuing.')
       return
     }
     if (!isAddressEqual(address, snap.maker)) {
@@ -718,8 +748,9 @@ export function useMakerWizard(initialDraftId?: string) {
             },
           ],
         })
-        deleteWizardDraft(draftId)
       }
+      finished.current = true
+      deleteWizardDraft(draftId)
 
       setStatus('All desk setup steps complete.')
       await Promise.all([
@@ -745,8 +776,14 @@ export function useMakerWizard(initialDraftId?: string) {
     isWrongChain,
     switchToBase: () => switchChainAsync({ chainId: CHAIN.id }),
     marketId,
-    setMarketId,
+    setMarketId: (id: string) => {
+      setMarketId(id)
+      setHookAddress(undefined)
+      setNoteAddress(undefined)
+      setTxHashes({})
+    },
     marketInfo,
+    pendingDeployment: !!pendingDeployment,
     marketLoading: marketQuery.isPending,
     marketError: marketQuery.error ? friendlyError(marketQuery.error) : null,
     resolvedNote,

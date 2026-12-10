@@ -453,8 +453,8 @@ export function useDeskTrade({
         },
       )
 
-      let filledIn = approvedQuote.amountIn
-      let filledOut = approvedQuote.amountOut
+      let filledIn: bigint | undefined
+      let filledOut: bigint | undefined
 
       for (const log of receipt.logs) {
         if (!isAddressEqual(log.address, CONTRACTS.router)) continue
@@ -465,6 +465,7 @@ export function useDeskTrade({
             topics: log.topics,
           })
           if (
+            args.orderHash !== current.strategyHash ||
             !isAddressEqual(args.taker, account) ||
             !isAddressEqual(args.maker, current.order.maker) ||
             !isAddressEqual(args.tokenIn, inputToken) ||
@@ -485,7 +486,7 @@ export function useDeskTrade({
       const loanDec = current.loanToken.decimals
       const noteDec = current.noteToken.decimals
 
-      const envLabel = getRuntimeEnvironment().mode === 'demo' ? 'Base Fork (Demo)' : 'Base'
+      const envLabel = getRuntimeEnvironment().mode === 'demo' ? 'Base Fork (Demo)' : CHAIN.name
       setReceiptModal({
         title:
           mode === 'lend'
@@ -495,7 +496,7 @@ export function useDeskTrade({
               : 'Early exit complete',
         subtitle: `Confirmed on ${envLabel} (${shortAddressLabel(current.hookAddress)}).`,
         hash: receipt.transactionHash,
-        rows: [
+        rows: filledIn === undefined || filledOut === undefined ? [{ label: 'Fill amounts', value: 'Unavailable in receipt' }] : [
           {
             label: mode === 'lend' ? 'Supplied' : 'Notes sold',
             value: `${formatTokenAmount(filledIn, mode === 'lend' ? loanDec : noteDec, 6)} ${mode === 'lend' ? loanSym : noteSym}`,

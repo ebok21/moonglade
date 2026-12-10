@@ -1,5 +1,7 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { FlaskConical, Wallet } from 'lucide-react'
+import { useAccount, useConnect, useDisconnect } from 'wagmi'
+import { LOCAL_FORK } from '../../lib/contracts'
 import { useEnvironment } from '../../theme/EnvironmentProvider'
 
 function shortAddr(addr: string): string {
@@ -14,6 +16,9 @@ export function WalletSlot({
   compact?: boolean
 }) {
   const { isDemo, demoAccountAddress, enableDemoWallet, disableDemoWallet } = useEnvironment()
+  const { connect, connectors, isPending, error } = useConnect()
+  const { isConnected } = useAccount()
+  const { disconnect } = useDisconnect()
 
   if (isDemo && demoAccountAddress) {
     return (
@@ -35,6 +40,20 @@ export function WalletSlot({
     )
   }
 
+  if (LOCAL_FORK && !isDemo) {
+    const local = connectors.find((c) => c.id === 'mock')
+    return (
+      <button
+        type="button"
+        className={primary ? 'swiss-btn-primary w-full justify-center' : 'swiss-btn-secondary'}
+        title={error?.message}
+        disabled={isPending || !local}
+        onClick={() => (isConnected ? disconnect() : local && connect({ connector: local }))}
+      >
+        {isConnected ? 'Disconnect local wallet' : 'Use local test wallet'}
+      </button>
+    )
+  }
   return (
     <ConnectButton.Custom>
       {({ account, chain, mounted, openAccountModal, openChainModal, openConnectModal }) => {

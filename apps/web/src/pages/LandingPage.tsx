@@ -52,6 +52,12 @@ export default function LandingPage() {
 
       <FlowsGrid />
       <MakerBand />
+      <section className="border-t border-hairline px-[var(--page-gutter)] py-12">
+        <div className="mx-auto max-w-[var(--container-max)]"><h2 className="text-2xl">Second place in the 1inch Aqua track</h2>
+          <p className="mt-2 text-ink-secondary">ETHGlobal Mumbai 2026. A maker opened a desk on Base and settled lending, borrowing, and early exit trades.</p>
+          <Link to="/docs/mainnet-proof" className="text-link mt-4 inline-block">Read the confirmed transactions →</Link>
+        </div>
+      </section>
       <FaqSection />
     </main>
   )

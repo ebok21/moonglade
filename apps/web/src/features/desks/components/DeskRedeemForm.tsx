@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatUnits } from 'viem'
 import { WalletSlot } from '../../../components/shared/WalletSlot'
 import { CollapsibleSection } from '../../../components/ui/CollapsibleSection'
 import { ConfirmActionDialog } from '../../../components/ui/ConfirmActionDialog'
@@ -35,13 +36,7 @@ export function DeskRedeemForm({
     if (!redeem.state || redeem.state.user.noteBalance <= 0n) return
     const bal = redeem.state.user.noteBalance
     const scaled = fraction === 1 ? bal : (bal * BigInt(Math.round(fraction * 100))) / 100n
-    onRedeemSharesChange(
-      formatTokenAmount(
-        scaled,
-        redeem.state.noteToken.decimals,
-        Math.min(redeem.state.noteToken.decimals, 6),
-      ).replace(/,/g, ''),
-    )
+    onRedeemSharesChange(formatUnits(scaled, redeem.state.noteToken.decimals))
   }
 
   function handleRedeemClick() {
@@ -114,6 +109,16 @@ export function DeskRedeemForm({
               </button>
             ))}
           </div>
+        )}
+
+        {redeem.partialShares && (
+          <button
+            className="mt-3 text-[12px] font-medium text-accent hover:underline"
+            type="button"
+            onClick={() => onRedeemSharesChange(redeem.partialShares!)}
+          >
+            Use available liquidity ({redeem.partialShares} shares)
+          </button>
         )}
 
         {redeem.isDustZero && (

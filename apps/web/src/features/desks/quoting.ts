@@ -94,6 +94,17 @@ export async function quoteDeskSwap(
   }
 }
 
+/** Simple annualized yield implied by the quoted price and current per-share backing. */
+export function executionApr(snapshot: DeskSnapshot, quote: DeskQuote, mode: TradeMode): string {
+  const cash = mode === 'lend' ? quote.amountIn : quote.amountOut
+  const shares = mode === 'lend' ? quote.amountOut : quote.amountIn
+  const remaining = BigInt(snapshot.desk.maturity) - snapshot.timestamp
+  if (cash <= 0n || remaining <= 0n || snapshot.noteState.payout <= 0n) return '—'
+  const claim = (shares * snapshot.noteState.payout) / WAD
+  const bps = ((claim - cash) * 10_000n * 31_536_000n) / (cash * remaining)
+  return `${(Number(bps) / 100).toFixed(2)}%`
+}
+
 export function validateDeskTrade(
   snapshot: DeskSnapshot,
   quote: DeskQuote,

@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { formatUnits } from 'viem'
+import { TokenIcon } from '../../../components/shared/TokenIcon'
 import { TxStepper } from '../../../components/shared/TxStepper'
 import { WalletSlot } from '../../../components/shared/WalletSlot'
 import { CollapsibleSection } from '../../../components/ui/CollapsibleSection'
@@ -7,6 +9,7 @@ import { PanelSkeleton } from '../../../components/ui/Skeleton'
 import type { useDeskTrade } from '../../../hooks/useDeskTrade'
 import { explorerAddressUrl, type TradeMode } from '../../../lib/contracts'
 import { formatCountdown, formatDateUtc, formatTokenAmount, shortAddress } from '../../../lib/curve'
+import { executionApr } from '../../../lib/desks'
 
 export function DeskTradeForm({
   trade,
@@ -59,18 +62,12 @@ export function DeskTradeForm({
   function setFractionOfBalance(fraction: number, decimals: number, balance: bigint) {
     if (balance <= 0n) return
     const scaled = fraction === 1 ? balance : (balance * BigInt(Math.round(fraction * 100))) / 100n
-    onAmountChange(formatTokenAmount(scaled, decimals, Math.min(decimals, 6)).replace(/,/g, ''))
+    onAmountChange(formatUnits(scaled, decimals))
   }
 
   function setMaxCollateral() {
     if (!snap || snap.user.collateralBalance <= 0n) return
-    onCollateralAmountChange(
-      formatTokenAmount(
-        snap.user.collateralBalance,
-        snap.collateralToken.decimals,
-        Math.min(snap.collateralToken.decimals, 6),
-      ).replace(/,/g, ''),
-    )
+    onCollateralAmountChange(formatUnits(snap.user.collateralBalance, snap.collateralToken.decimals))
   }
 
   function handlePrimaryClick() {
@@ -119,7 +116,13 @@ export function DeskTradeForm({
             placeholder="0.00"
             className="w-full bg-transparent text-[38px] font-medium leading-none tracking-[-0.02em] text-ink placeholder:text-ink-muted/40 focus:outline-none tabular-nums sm:text-[44px]"
           />
-          <span className="shrink-0 border border-hairline bg-canvas px-3 py-1.5 font-mono text-[12px] font-medium text-ink">
+          <span className="inline-flex shrink-0 items-center gap-1.5 border border-hairline bg-canvas px-3 py-1.5 font-mono text-[12px] font-medium text-ink">
+            {snap && (
+              <TokenIcon
+                address={tradeMode === 'sell' ? snap.noteAddress : snap.loanToken.address}
+                canonicalNote={tradeMode === 'sell' && snap.desk.canonicalNote}
+              />
+            )}
             {tradeMode === 'sell'
               ? (snap?.noteToken.symbol ?? 'mgNOTE')
               : (snap?.loanToken.symbol ?? 'USDC')}
@@ -227,9 +230,14 @@ export function DeskTradeForm({
             </div>
 
             <div className="flex items-center justify-between gap-4">
-              <dt className="text-ink-muted">Fixed rate</dt>
+              <dt
+                className="text-ink-muted"
+                title="Simple annualized yield at this quote, using current note backing"
+              >
+                Implied execution APR
+              </dt>
               <dd className="text-ink tabular-nums">
-                {snap.desk.rate > 0 ? `${snap.desk.rate.toFixed(2)}% APR` : '—'}
+                {trade.quote ? executionApr(snap, trade.quote, tradeMode) : '—'}
               </dd>
             </div>
 

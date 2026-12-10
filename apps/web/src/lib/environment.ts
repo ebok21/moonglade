@@ -9,6 +9,7 @@ import {
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { base } from 'viem/chains'
+import { RPC_URL } from './contracts'
 
 export type AppEnvironmentMode = 'mainnet' | 'demo'
 
@@ -73,7 +74,7 @@ function trimTrailingSlash(url: string): string {
 }
 
 export function getMainnetRpcUrl(): string {
-  return import.meta.env.VITE_BASE_RPC_URL?.trim() || 'https://base-rpc.publicnode.com'
+  return RPC_URL
 }
 
 export function getDemoRpcBaseUrl(): string {

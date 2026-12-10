@@ -10,8 +10,9 @@ import {
   routerAbi,
 } from '../../lib/abis'
 import { publicClient } from '../../lib/client'
-import { CHAIN, CONTRACTS, MATURITY_BUFFER_SECONDS, WAD, ZERO_BYTES32 } from '../../lib/contracts'
+import { CONTRACTS, MARKET_CHAIN_ID, MATURITY_BUFFER_SECONDS, WAD, ZERO_BYTES32 } from '../../lib/contracts'
 import { decodeYieldSpaceParams } from '../../lib/curve'
+import { scanDeskHistory, validateHookCode } from '../../lib/discovery'
 import { getRuntimeEnvironment } from '../../lib/environment'
 import {
   getKnownDeskAddresses,
@@ -122,8 +123,8 @@ export async function loadMidnightMarket(marketId: Hex): Promise<{
   ])
 
   let ineligibleReason: string | null = null
-  if (market.chainId !== BigInt(CHAIN.id)) {
-    ineligibleReason = `Market targets chain ${market.chainId.toString()}, expected ${CHAIN.id}.`
+  if (market.chainId !== BigInt(MARKET_CHAIN_ID)) {
+    ineligibleReason = `Market targets chain ${market.chainId.toString()}, expected ${MARKET_CHAIN_ID}.`
   } else if (!isAddressEqual(market.midnight, CONTRACTS.midnight)) {
     ineligibleReason = 'Market belongs to a different Midnight deployment.'
   } else if (market.enterGate !== zeroAddress || market.liquidatorGate !== zeroAddress) {
@@ -156,9 +157,12 @@ export async function loadMidnightMarket(marketId: Hex): Promise<{
 export async function loadDeskSnapshot(
   hookAddress: Address,
   account?: Address,
+  selectedBlock?: { number: bigint; timestamp: bigint },
 ): Promise<DeskSnapshot> {
-  const block = await publicClient.getBlock()
+  const block = selectedBlock ?? (await publicClient.getBlock())
   const at = { blockNumber: block.number }
+
+  await validateHookCode(hookAddress, block.number)
 
   const [
     maker,
@@ -262,8 +266,12 @@ export async function loadDeskSnapshot(
       }),
     ])
 
-  if (!isAddressEqual(market.loanToken, loanTokenAddr) || market.chainId !== BigInt(CHAIN.id)) {
+  if (!isAddressEqual(market.loanToken, loanTokenAddr) || market.chainId !== BigInt(MARKET_CHAIN_ID)) {
     throw new Error('Note market metadata does not match this hook and network.')
+  }
+
+  if (!canonicalNote || (!isAddressEqual(maker, order.maker) && active)) {
+    throw new Error('Unexpected note registration or order maker.')
   }
 
   const configured = strategyHash !== ZERO_BYTES32 && curveCfg.curve !== zeroAddress
@@ -932,39 +940,21 @@ export async function loadNoteRedemptionState(
   }
 }
 
-export async function discoverAllDesks(): Promise<{
-  desks: DeskSnapshot[]
-  failed: Array<{ hookAddress: Address; reason: string }>
-}> {
-  const seeds = new Set(getKnownDeskAddresses().map((a) => a.toLowerCase()))
-
-  try {
-    const latest = await publicClient.getBlockNumber()
-    const fromBlock = latest > 1000n ? latest - 1000n : 0n
-    const [noteLogs] = await Promise.all([
-      publicClient
-        .getContractEvents({
-          address: CONTRACTS.factory,
-          abi: noteFactoryAbi,
-          eventName: 'MoongladeNoteCreated',
-          fromBlock,
-          toBlock: latest,
-        })
-        .catch(() => []),
-    ])
-    for (const log of noteLogs) {
-      if (log.args._wrapper) registerKnownNoteAddress(log.args._wrapper)
-    }
-  } catch {
-    // Ignore RPC log limits on public endpoints; local registry + explicit import always work.
-  }
-
-  const uniqueHooks: Address[] = []
-  for (const hex of seeds) {
-    uniqueHooks.push(hex as Address)
-  }
-
-  const results = await Promise.allSettled(uniqueHooks.map((addr) => loadDeskSnapshot(addr)))
+export async function discoverAllDesks() {
+  const history = await scanDeskHistory()
+  for (const note of history.notes) registerKnownNoteAddress(note)
+  const uniqueHooks = [
+    ...new Set(
+      [
+        ...getKnownDeskAddresses(),
+        ...history.events.flatMap((event) => (event.hook ? [event.hook] : [])),
+      ].map((address) => address.toLowerCase() as Address),
+    ),
+  ]
+  const block = await publicClient.getBlock({ blockNumber: BigInt(history.tip) })
+  const results = await Promise.allSettled(
+    uniqueHooks.map((addr) => loadDeskSnapshot(addr, undefined, block)),
+  )
   const desks: DeskSnapshot[] = []
   const failed: Array<{ hookAddress: Address; reason: string }> = []
 
@@ -980,5 +970,5 @@ export async function discoverAllDesks(): Promise<{
     }
   })
 
-  return { desks, failed }
+  return { desks, failed, history }
 }

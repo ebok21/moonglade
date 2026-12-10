@@ -34,6 +34,7 @@ export {
 export {
   aggregateMakerExposure,
   buildAquaShipCalldata,
+  executionApr,
   quoteDeskSwap,
   validateDeskTrade,
 } from '../features/desks/quoting'
